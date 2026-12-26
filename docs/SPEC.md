@@ -71,7 +71,7 @@ Season Finale Flow:
   > Are you sure you want to return to the starting page?  
   > (You can't load the same simulation again if you haven't saved it)
 - Buttons: `YES, RETURN ✓` (resets state and returns to Starting Page) and `NO, GO BACK` (closes modal and preserves current state).
-- Keyboard: `Escape` closes the modal (`NO, GO BACK`); focus is trapped inside the modal while open.
+- Keyboard & dismissal: `Escape` closes the modal (`NO, GO BACK`); focus is trapped inside the modal while open. Clicking the dimmed backdrop outside the modal does **not** close it (ADR-019).
 
 ### 2.5 Per-Episode Screens (`design/3.jpeg`–`7.jpeg`)
 Navigation across Screens 1–4 is **strictly forward-only** via the `NEXT >` button. **Exact numeric scores are NEVER displayed on Screens 1–4.**
@@ -125,6 +125,7 @@ Navigation across Screens 1–4 is **strictly forward-only** via the `NEXT >` bu
 - Choices:
   - `"One More Episode (Top 3)"` → sets `top4Decision = 'top3'` and simulates the next competitive episode.
   - `"Finish Now (Top 4)"` → sets `top4Decision = 'top4'` and proceeds directly to the Season Finale.
+  - `"Cancel"` (and `Escape`) → closes the modal without setting `top4Decision`, staying on `Episode X Results` (ADR-017, ADR-019). Clicking the dimmed backdrop does **not** close the modal.
 - Once chosen, `top4Decision` is **permanently fixed** for the season, including during cascading re-simulation.
 
 ### 2.7 Season Finale Narrative & Final Results Table
@@ -363,7 +364,7 @@ Defined as CSS custom properties in `src/styles/tokens.css`, ensuring ≥ 4.5:1 
   - Changing a non-lip-sync cell to `BTM 2` or `ELIM` does **not** fabricate a synthetic `lipSyncScore`; any previously stored `lipSyncScore` in `ScoreBook` is preserved.
   - All PPE values recalculate immediately.
 - **`ELIM` transition edits** (`ELIM` → non-`ELIM` **or** non-`ELIM` → `ELIM`):
-  - If later simulated episodes or a Finale exist, display a confirmation modal explaining that subsequent episodes will re-simulate and any manual overrides in episodes `> e` will be cleared.
+  - If later simulated episodes or a Finale exist, display a confirmation modal (`"Re-simulate later episodes?"` — `"Changing this elimination in Episode X will re-simulate later episodes and clear any manual overrides in episodes after Episode X."`) with `YES, APPLY CHANGE` and `CANCEL` buttons (ADR-019). Clicking the dimmed backdrop does **not** close the modal.
   - Once confirmed, execute cascading re-simulation across episodes `e + 1 .. lastSimulated`.
 
 ### 5.3 Cascading Re-Simulation Rules

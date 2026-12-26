@@ -218,3 +218,19 @@ Log of confirmed product, simulation-rule, and technical decisions for the RuPau
   - Omitting individual names beneath portrait frames on narrative screens (harder to tell silhouettes apart when photos are absent).
   - Single-border flat square frames or stacking `RPDR SIMULATOR` onto a separate mobile row (less faithful to `design/2.jpeg`–`7.jpeg`).
 - **Rationale:** Keeps the UI faithful to the hand-drawn wireframes while adding restrained, WCAG-AA brand character and clear readability on both desktop and `360px` mobile viewports.
+
+---
+
+## ADR-019: Phase 4.2 Modal Dismissal Policy, Cascade Warning Copy & Top 4 Cancel Control
+- **Context:** Before implementing Phase 4.2 modals (`HomeConfirmModal`, `Top4DecisionModal`, `CascadeConfirmModal`), three UX and copy details needed explicit confirmation: whether clicking the dimmed backdrop dismisses modals, the exact copy for the cascading re-simulation confirmation dialog, and whether `Top4DecisionModal` should expose an explicit `Cancel` button alongside `Escape`.
+- **Decision:**
+  1. **No backdrop dismissal:** Clicking the dimmed backdrop outside `HomeConfirmModal`, `Top4DecisionModal`, or `CascadeConfirmModal` does **not** close the modal. Modals close only via their explicit buttons (or `Escape` per `SPEC.md` 2.4 and `PLAN.md` 4.2).
+  2. **`CascadeConfirmModal` copy:**
+     - Heading: `"Re-simulate later episodes?"`
+     - Body: `"Changing this elimination in Episode X will re-simulate later episodes and clear any manual overrides in episodes after Episode X."`
+     - Buttons: `YES, APPLY CHANGE` (confirm) and `CANCEL` (cancel).
+  3. **`Top4DecisionModal` cancel control:** Include an explicit `Cancel` button (calling `onCancel`, wired to `CANCEL_TOP4_DECISION` per ADR-017) alongside `"One More Episode (Top 3)"` and `"Finish Now (Top 4)"`.
+- **Alternatives Considered:**
+  - Closing modals on dimmed backdrop click (risks accidental dismissal on consequential decisions like Home reset, permanent Top 4 choice, and cascading re-simulation).
+  - Relying solely on `Escape` to cancel `Top4DecisionModal` (less discoverable for mouse and touch users).
+- **Rationale:** Prevents accidental dismissals of consequential season-state confirmations while keeping every cancel/back path clearly visible and keyboard-accessible.
