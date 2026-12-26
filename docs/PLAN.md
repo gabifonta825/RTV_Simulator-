@@ -57,10 +57,10 @@ RTV_Simulator/
 ## Phased TDD Roadmap
 
 ### Phase 0 — Project Scaffolding & Tooling
-- [ ] Initialize Vite + React 19 + TypeScript (`strict: true`) project (`package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`).
-- [ ] Install runtime deps (`zod`, `lucide-react`, `html-to-image`) and dev deps (`vitest`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`, `jsdom`, ESLint/Prettier config).
-- [ ] Configure `vitest` test script (`npm test`, `npm run test:watch`) and verify a smoke build (`npm run build`) and type-check (`npx tsc --noEmit`).
-- [ ] Add `src/styles/tokens.css` with WCAG AA-verified status colors and base responsive tokens.
+- [x] Initialize Vite + React 19 + TypeScript (`strict: true`) project (`package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`).
+- [x] Install runtime deps (`zod`, `lucide-react`, `html-to-image`) and dev deps (`vitest`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`, `jsdom`, ESLint/Prettier config).
+- [x] Configure `vitest` test script (`npm test`, `npm run test:watch`) and verify a smoke build (`npm run build`) and type-check (`npx tsc --noEmit`).
+- [x] Add `src/styles/tokens.css` with WCAG AA-verified status colors and base responsive tokens.
 
 ### Phase 1 — Pure Simulation Engine (`src/engine/`, Strict TDD)
 *Each module follows `Red → Green → Refactor` with zero React/DOM imports and zero raw `Math.random()`.*
