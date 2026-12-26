@@ -94,10 +94,10 @@ RTV_Simulator/
 - [x] **1.9 `copy.ts`:** English list formatter (`"A and B"`, `"A, B and C"`), non-spoiler cast-order Performance Summary grouping, SAFE, Critiques, multi-WIN, 3+-way bottom, lip sync tier grouping (`both did` / `all did` / split lines), shantay/sashay variants, Top 4 prompt, and Finale templates.
 
 ### Phase 2 — Persistence & Photo Processing (`src/persistence/`, Strict TDD)
-- [ ] **2.1 `schema.ts`:** Zod schema for `schemaVersion: 1`, integer bounds, unique IDs/names, cross-reference validation, 10 MB size limit, strict MIME/Base64 regex rejecting `image/svg+xml` and external URLs.
-- [ ] **2.2 `serializer.ts`:** Pure JSON parse/validate/serialize helpers + browser download helper.
-- [ ] **2.3 `imageProcessor.ts`:** Validate raw MIME (`jpeg`/`png`/`webp`) and 5 MB max size; Canvas square center-crop & resize to `160×160` px WebP (JPEG fallback) at quality `0.8`.
-- [ ] Write thorough negative tests for malformed JSON, wrong `schemaVersion`, oversized files, SVG uploads, SVG data URLs, and out-of-range scores.
+- [x] **2.1 `schema.ts`:** Zod schema for `schemaVersion: 1`, integer bounds, unique IDs/names, cross-reference validation, 10 MB size limit, strict MIME/Base64 regex rejecting `image/svg+xml` and external URLs.
+- [x] **2.2 `serializer.ts`:** Pure JSON parse/validate/serialize helpers + browser download helper.
+- [x] **2.3 `imageProcessor.ts`:** Validate raw MIME (`jpeg`/`png`/`webp`) and 5 MB max size; Canvas square center-crop & resize to `160×160` px WebP (JPEG fallback) at quality `0.8`.
+- [x] Write thorough negative tests for malformed JSON, wrong `schemaVersion`, oversized files, SVG uploads, SVG data URLs, and out-of-range scores.
 
 ### Phase 3 — State Orchestration (`src/state/`, TDD)
 - [ ] **3.1 `seasonReducer.ts`:** Pure state machine covering all screens, Settings updates, episode advancement, `SAFE` auto-skip, Top 4 decision modal, manual edit & cascade confirmation, save hydration, and Home reset.
