@@ -1,0 +1,153 @@
+# Architectural & Product Decisions (`DECISIONS.md`)
+
+Log of confirmed product, simulation-rule, and technical decisions for the RuPaul's Drag Race Simulator. Every entry follows **Context / Decision / Alternatives Considered / Rationale**.
+
+---
+
+## ADR-001: Client-Side Static SPA Stack & Tooling
+- **Context:** The simulator runs on `localhost` first and must be deployable as a static public site with zero backend, strict TypeScript safety, TDD testability, and reliable wide-table PNG export.
+- **Decision:** Use **Vite + React 19 + TypeScript (strict)**, **Vitest + React Testing Library + `jsdom`**, **Zod**, **`lucide-react`**, **CSS Modules + CSS custom properties**, and **`html-to-image`**.
+- **Alternatives Considered:**
+  - Next.js / SSR framework (unnecessary complexity for a 100% client-side SPA).
+  - Tailwind CSS (viable, but CSS Modules + semantic custom properties give cleaner control over exact status-cell colors and cloned off-screen PNG export).
+  - `html2canvas` (less faithful SVG/CSS rendering and heavier maintenance than `html-to-image`).
+- **Rationale:** Lightweight, fast dev/test loop, first-class static builds on Vercel/Netlify/GitHub Pages/Cloudflare Pages, and crisp off-screen PNG output.
+
+---
+
+## ADR-002: Pure Engine Decoupling (`src/engine/`) & Injectable Randomness
+- **Context:** Complex tie-breaking, lip sync, and cascading re-simulation rules require 100% deterministic, fast unit tests.
+- **Decision:** Place all simulation, scoring, placement, lip sync, finale, cascade, sorting, and narrative copy logic inside `src/engine/` with **zero React/DOM imports** and **zero raw `Math.random()` calls**. Pass an explicit `Rng` interface (`nextInt(min, max)`) into every randomizing function.
+- **Alternatives Considered:**
+  - Keeping simulation rules inside React hooks/reducers (hard to test, tightly coupled to UI state).
+  - Spying on `Math.random` in tests (brittle and hides implicit nondeterminism).
+- **Rationale:** Pure functions with explicit `Rng` injection guarantee reproducible tests, easy debugging, and clean future extensibility to other reality TV formats.
+
+---
+
+## ADR-003: Strict TDD (`Red → Green → Refactor`) & Wireframe Fidelity
+- **Context:** The simulation has many subtle edge cases and must faithfully reflect the hand-drawn wireframes in `design/`.
+- **Decision:** Enforce strict `Red → Green → Refactor` TDD for all engine and persistence modules. Never add, remove, or alter visual elements or features from `design/` without explicit user confirmation.
+- **Alternatives Considered:**
+  - Test-after development (higher risk of missing tie-breaking edge cases).
+  - Freely redesigning UI layouts (violates user constraints).
+- **Rationale:** Writing failing tests from `SPEC.md` first prevents regressions across interdependent rules and keeps implementation strictly faithful to the approved design.
+
+---
+
+## ADR-004: English-Only Project, Wireframe Typo Fixes & Header Branding
+- **Context:** The repo README previously had minor typos and two wireframes had small spelling mistakes (`avarage`, `slighlty`), while header text differs intentionally between the Starting Page (`DRAG RACE SIMULATOR`) and inner pages (`RPDR SIMULATOR`).
+- **Decision:** Write all code, UI copy, comments, tests, and docs in English. Fix `avarage` → `average` and `slighlty` → `slightly`. Keep `DRAG RACE SIMULATOR` on Starting Page and `RPDR SIMULATOR` top-right on inner pages, with an unofficial fan-made disclaimer tracked for public release.
+- **Alternatives Considered:**
+  - Bilingual UI / Portuguese comments (explicitly ruled out by user).
+  - Changing inner headers to `DRAG RACE SIMULATOR` (less faithful to `design/2.jpeg`–`7.jpeg`).
+- **Rationale:** Consistent English codebase and faithful adherence to the wireframes.
+
+---
+
+## ADR-005: Unrounded PPE Comparisons & Fixed 2-Decimal Display Formatting
+- **Context:** Rounding PPE before comparing can create false ties or flip tie-breakers (e.g., `3.333...` vs `3.330`). Meanwhile, `design/7.jpeg` sketched integer values (`5`, `4`, `3`).
+- **Decision:** Always compute and compare PPE using exact **unrounded** values across competitive episodes competed in (excluding Finale). Always **display** PPE formatted to exactly 2 decimal places (`.toFixed(2)`, e.g., `5.00`, `4.00`, `3.33`).
+- **Alternatives Considered:**
+  - Variable decimals (`5`, `3.33`, `3.5`) — hurts column scanability and alignment.
+  - Comparing rounded 2-decimal PPE — violates confirmed tie-breaking accuracy.
+- **Rationale:** Exact internal comparisons prevent rounding bugs while `.toFixed(2)` delivers clean tabular alignment.
+
+---
+
+## ADR-006: Challenge Placement & Tie-Breaking Rules (`N >= 7` and `N <= 6`)
+- **Context:** Ties can occur at `WIN`, 2nd/3rd `HIGH`, 3rd-lowest `LOW`, 2nd-lowest, and absolute lowest scores, including at low contestant counts (`4`, `5`, `6`).
+- **Decision:**
+  1. Always reserve the mandatory `>= 2`-contestant lip sync **first**, pulling lowest-PPE tied contestants down if needed (and sending everyone to lip sync with `0 WIN` if all active contestants tie on both score and PPE).
+  2. For ties at the absolute lowest score (`3+`), select the 2 lowest unrounded PPE contestants plus any tied at that 2nd-lowest PPE cutoff (all enter in Ep 1); strictly higher-PPE contestants are saved to `LOW`.
+  3. For ties at 2nd-lowest score (`2+` with unique absolute lowest), lowest unrounded PPE contestant(s) enter the lip sync (all tied enter, including Ep 1); higher-PPE contestants are saved to `LOW` (pushing out 3rd-lowest).
+  4. For `N >= 7`: `2` tied `WIN` → `1` `HIGH` rank; `3+` tied `WIN` → `0 HIGH`; tie for 2nd highest → all tied `HIGH`, 3rd becomes `SAFE`; tie for 3rd highest → all tied `HIGH`.
+  5. For `N <= 6`: top cap is 2 (`2+` tied `WIN` → `0 HIGH` at `N = 4, 5, 6`); prioritize highest placement (`N = 6` with 2 `HIGH`s leaves middle queen `SAFE` and `0 LOW`).
+- **Alternatives Considered:**
+  - Random tie-breaking on lowest-score ties (contradicts the user's PPE-based bottom-two tie rule).
+  - Allowing `1`-person or `0`-person lip syncs at Final 4/5/6 (violates mandatory `BTM 2` rule).
+- **Rationale:** One consistent PPE-based principle governs every bottom tie and guarantees every competitive episode produces a playable lip sync.
+
+---
+
+## ADR-007: Unified 2-Way & Multi-Way Lip Sync Rules
+- **Context:** Multi-way lip syncs (3+ contestants), Episode 1 (no prior PPE), and late-game double sashays introduce partial threshold and cast-size edge cases.
+- **Decision:** Use one unified resolver for all `M >= 2` lip syncs:
+  - In Episode 1 (`prePpe === null`), bypass the `PPE >= 3` / `PPE < 3` gates.
+  - **Multi-sashay:** If `2+` participants satisfy `score < 7 && (Ep 1 || prePpe < 3)`, eliminate all qualifying — **capped at `activeCount - 2`** so at least 2 active contestants always remain (cap tie-broken by `lsScore` asc → `prePpe` asc → name A–Z).
+  - **Multi-shantay:** Otherwise, if `2+` qualify (`score > 30 && (Ep 1 || prePpe >= 3)`) AND every contestant tied for the lowest score qualifies, **all stay** (`BTM 2`).
+  - **Standard / Tie:** Otherwise eliminate the unique lowest scorer; on a tie, eliminate the unique lowest pre-lip-sync PPE, or no one if PPE is also tied (including Episode 1).
+- **Alternatives Considered:**
+  - Blocking double shantay/sashay in Episode 1 (contradicts confirmed user rule).
+  - Separate ad-hoc branches for 2-way vs 3-way (prone to inconsistent edge-case behavior).
+- **Rationale:** Unified logic is compact, easy to verify with exhaustive unit tests, and prevents impossible end states (`< 2` finalists).
+
+---
+
+## ADR-008: Season Finale Rules, Fixed Top 4 Decision & Final Lip Sync Re-Roll
+- **Context:** Late-season double sashays (`5 → 3` or `4 → 2`), cascading re-simulation, and PPE ties at the Finale need unambiguous behavior.
+- **Decision:** Show the Top 4 prompt only when starting an episode with exactly `4` active contestants and `top4Decision === null`. Store `top4Decision` permanently so cascades never re-prompt or change it. Crowning uses unrounded PPE with no final challenge score. Ties for highest PPE trigger a Final Lip Sync where double shantay/sashay are disabled and tied top scores are re-rolled with injected `Rng` until a unique winner emerges. Non-winning lip sync participants receive `RUNNER UP` (silver); non-participating finalists receive `ELIM` (bronze). Finale does not alter `PPE`.
+- **Alternatives Considered:**
+  - Secondary tie-breaker by win count instead of re-rolling (would risk displaying equal final lip sync scores next to `WINNER` and `RUNNER UP`).
+  - Re-prompting Top 4 on cascade (explicitly ruled out by user).
+- **Rationale:** Guarantees a decisive, visually self-explanatory winner on every season finale.
+
+---
+
+## ADR-009: Persistent `ScoreBook`, Manual Edits & Cascading Re-Simulation
+- **Context:** Users can manually override any competitive placement cell, including flipping `ELIM` status in earlier episodes, which reshapes subsequent episodes.
+- **Decision:** Persist generated scores in `scoreBook` keyed by `(contestantId, episodeNumber)`. Non-`ELIM` ↔ non-`ELIM` edits update only that cell and PPE immediately without cascading. Any `ELIM` transition (`ELIM` → non-`ELIM` or non-`ELIM` → `ELIM`) triggers a cascade across subsequent simulated episodes (with confirmation warning if episodes `> e` exist), clearing prior manual overrides in episodes `> e`, preserving existing scores and generating only missing ones. If finale threshold is reached earlier, truncate extra competitive episodes (retaining `scoreBook` data) and re-run Finale if one existed; if cast exceeds finale threshold after the last simulated episode, clear the old Finale without auto-generating unseen episodes.
+- **Alternatives Considered:**
+  - Trying to carry forward stale manual overrides from episodes `> e` after an `ELIM` change (risks impossible states like overriding an eliminated queen).
+  - Deleting `scoreBook` entries on truncation (loses score preservation if the user reverses the edit).
+- **Rationale:** Preserves maximum continuity while keeping the simulated timeline strictly consistent.
+
+---
+
+## ADR-010: Results Table Formatting & Sorting Behavior
+- **Context:** The Results table must display challenge and lip sync scores cleanly, keep eliminated queens pinned in the default view, and support intuitive ascending/descending sorting on any column.
+- **Decision:** Format lip sync cells as `BTM 2 (challenge / lipSync)` and `ELIM (challenge / lipSync)` with a legend/tooltip; Finale cells show `WINNER`/`RUNNER UP`/`ELIM` (plus `(lsScore)` on final lip sync). Default sort shows latest episode descending with eliminated contestants (including latest-episode `ELIM`) pinned at the bottom in reverse elimination order. Non-default sorts (earlier episode or `PPE`) do **not** pin eliminated contestants, always push blank post-elimination cells to the bottom, sort episode columns by `challengeScore` → unrounded `PPE` (direction flips with toggle) → `name` (always A–Z).
+- **Alternatives Considered:**
+  - Treating blank cells as `0` during ascending sort (buries actual low scores below empty cells).
+  - Flipping alphabetical tie-breaker to Z–A on ascending sort (surprising UX).
+- **Rationale:** Produces predictable, readable rankings in both default and analytical sort modes.
+
+---
+
+## ADR-011: Narrative Screen Flow, Non-Spoiler Order & Conditional `SAFE` Skip
+- **Context:** `design/3.jpeg` lists `X, Y and Z did amazing` even though `Y` won (`36`) in `design/7.jpeg`. Also, ties at Final 5/6+ can occasionally leave zero `SAFE` contestants.
+- **Decision:** Keep Screens 1–4 strictly forward-only (`NEXT >`) with no numeric scores. Order contestants within each Performance Summary tier by **cast/entry order** to prevent spoiling the winner. Skip the `SAFE` Announcement screen whenever `0` contestants are `SAFE` (not only at Final 4). Show the `Home` confirmation modal every time during a simulation, and on `Settings` only when modified.
+- **Alternatives Considered:**
+  - Allowing Back navigation across episode beats (adds complexity not present in `design/`).
+  - Rendering an empty `"No one is safe"` screen (awkward dead step).
+- **Rationale:** Preserves dramatic pacing faithful to the wireframes and eliminates empty states.
+
+---
+
+## ADR-012: Save File Schema (`schemaVersion: 1`), Zod Security & Photo Compression
+- **Context:** Save files are user-imported `.json` files that embed optional user photos as Base64 data URLs and must be safe against XSS, malformed inputs, and bloated payloads.
+- **Decision:** Version saves with `schemaVersion: 1`, enforce a **10 MB** import limit and strict Zod validation. Accept only `image/jpeg`, `image/png`, and `image/webp` on both upload (max **5 MB** raw) and save import — explicitly rejecting `image/svg+xml`. Resize/center-crop uploaded photos client-side via Canvas to `160 × 160` px WebP (JPEG fallback) at quality `0.8`.
+- **Alternatives Considered:**
+  - Storing raw full-resolution images in JSON (could produce 50+ MB save files and crash browser memory).
+  - Allowing SVG uploads (stored XSS vector).
+- **Rationale:** Small portable save files (~200 KB max for 18 queens) with strong client-side security.
+
+---
+
+## ADR-013: Full-Width PNG Export via Off-Screen Clone Adapter
+- **Context:** Seasons with 14–18 contestants produce wide tables (`12–16+` episodes) that overflow horizontally; naive screenshots clip columns outside the viewport.
+- **Decision:** Isolate PNG export in `src/utils/exportTablePng.ts` using `html-to-image`. Clone the table off-screen with `overflow: visible` and explicit `width = scrollWidth` at `pixelRatio: 2`. Place `EXPORT AS PNG` on the Final Results Table footer replacing `NEXT > EPISODE` (keeping `SAVE SIMULATION` on the left).
+- **Alternatives Considered:**
+  - Direct capture of the scrolling container (clips overflowing columns).
+  - Manual Canvas table drawing (doubles layout maintenance and drifts from CSS).
+- **Rationale:** Single source of truth for table styling with reliable, unclipped high-DPI exports.
+
+---
+
+## ADR-014: Settings Validation Rules & Built-In Placeholder Avatar
+- **Context:** Duplicate, blank, or overly long names break narrative copy and Results table layout; optional photos need a clean fallback matching the wireframes.
+- **Decision:** Trim whitespace, collapse repeated internal spaces, enforce max **40 characters**, and require non-empty **case-insensitive unique** names across active rows with inline errors. Render a clean built-in head-and-shoulders silhouette SVG matching `design/` whenever no photo is uploaded.
+- **Alternatives Considered:**
+  - Auto-generating placeholder names when left blank (conflicts with required Name field).
+  - Using external avatar URLs (breaks offline/local usage and introduces privacy/dependency risk).
+- **Rationale:** Clean offline UX, predictable copy formatting, and unambiguous contestant identification.
