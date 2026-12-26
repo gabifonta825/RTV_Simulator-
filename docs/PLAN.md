@@ -104,7 +104,7 @@ RTV_Simulator/
 - [x] **3.2 `useSeasonSimulator.ts`:** Thin React hook wiring `seasonReducer`, default RNG, persistence helpers, and PNG export.
 
 ### Phase 4 — UI Components Matching `design/` & PNG Export (`src/components/`, `src/utils/`)
-- [ ] **4.1 Layout & Common:** `ErrorBoundary`, `AppHeader`, `ContestantAvatar` (photo or silhouette SVG), `TierGroup`, `PlacementEditPopover`.
+- [x] **4.1 Layout & Common:** `ErrorBoundary`, `AppHeader`, `ContestantAvatar` (photo or silhouette SVG), `TierGroup`, `PlacementEditPopover`.
 - [ ] **4.2 Modals:** `HomeConfirmModal` (`design/Home_button.jpeg`), `Top4DecisionModal`, `CascadeConfirmModal` (all with focus trap, `Escape`, ARIA dialog roles).
 - [ ] **4.3 Screens:**
   - `StartingPage` (`design/1.jpeg`) — disabled `Home` icon, load error handling.

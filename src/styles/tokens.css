@@ -22,6 +22,15 @@
   --color-finale-elim-bg: #d6a36e;
   --color-finale-elim-text: #291505;
 
+  /* Brand accent tokens (WCAG AA >= 4.5:1 with #ffffff) */
+  --color-accent: #be185d;
+  --color-accent-hover: #9d174d;
+  --color-accent-active: #831843;
+  --color-accent-text: #ffffff;
+  --color-accent-soft: #fdf2f8;
+  --color-accent-border: #f9a8d4;
+  --color-accent-ink: #9d174d;
+
   /* Surfaces, text, borders, focus */
   --color-surface: #ffffff;
   --color-surface-muted: #f8fafc;
@@ -32,6 +41,13 @@
   --color-border-strong: #64748b;
   --color-focus-ring: #2563eb;
   --color-danger: #991b1b;
+  --color-danger-bg: #fef2f2;
+  --color-danger-border: #fecaca;
+
+  /* Elevation shadows */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.12);
+  --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.16);
 
   /* Typography */
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;

@@ -202,3 +202,19 @@ Log of confirmed product, simulation-rule, and technical decisions for the RuPau
   - Keeping `resultsSort` only in component state (prevents consistent reset semantics on hydration, next episode, and cascading edits).
   - Making the Top 4 modal non-dismissable (blocks users who want to save or undo an `ELIM` edit before locking `top4Decision`).
 - **Rationale:** Preserves strict functional purity and single-source-of-truth invariants across all screens, modals, edits, saves, and sorting behaviors before building UI components.
+
+---
+
+## ADR-018: Phase 4.1 Visual Theme, Portrait Naming, Frame Treatment & Responsive Header
+- **Context:** Before implementing Phase 4.1 layout and common UI components (`ErrorBoundary`, `AppHeader`, `ContestantAvatar`, `TierGroup`, `PlacementEditPopover`), four visual and responsive details left open by `SPEC.md` and `design/` needed confirmation: overall palette, whether individual contestant names appear beneath portrait frames on narrative screens, portrait frame treatment, and narrow mobile (`360px`) layout for the 3-part inner header.
+- **Decision:**
+  1. **Visual Theme:** Use a light UI with subtle Drag Race-inspired rose/magenta brand accents (primary buttons, subtle header and frame accents), while keeping all 10 existing WCAG AA status cell color tokens in `src/styles/tokens.css` unchanged.
+  2. **`TierGroup` Portrait Labels:** Display a subtle centered contestant name beneath each portrait frame alongside the group caption below (so silhouette-only casts remain immediately readable).
+  3. **`ContestantAvatar` Frame Style:** Render a square portrait frame with subtle double-border/matte styling echoing `design/3.jpeg`–`7.jpeg` and a clean built-in geometric head-and-shoulders silhouette SVG when no photo is provided or loading fails.
+  4. **Inner `AppHeader` at Mobile (`360px`):** Keep the `Home` button (left), screen title (center), and compact 2-line `RPDR / SIMULATOR` label (right) on a single row down to `360px` using tighter responsive typography.
+- **Alternatives Considered:**
+  - Pure light-neutral theme without brand accent colors (less thematic distinction for primary actions).
+  - Dark-mode studio theme (diverges further from the bright paper-style wireframes).
+  - Omitting individual names beneath portrait frames on narrative screens (harder to tell silhouettes apart when photos are absent).
+  - Single-border flat square frames or stacking `RPDR SIMULATOR` onto a separate mobile row (less faithful to `design/2.jpeg`–`7.jpeg`).
+- **Rationale:** Keeps the UI faithful to the hand-drawn wireframes while adding restrained, WCAG-AA brand character and clear readability on both desktop and `360px` mobile viewports.

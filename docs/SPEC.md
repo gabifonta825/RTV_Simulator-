@@ -62,7 +62,8 @@ Season Finale Flow:
 ### 2.3 Inner Header (All Screens After Starting Page)
 - Left: `Home` button (enabled).
 - Center: Screen title (`SETTINGS`, `EPISODE X`, `EPISODE X RESULTS`, or `SEASON FINALE`).
-- Right: `RPDR SIMULATOR`.
+- Right: `RPDR SIMULATOR` (rendered as a compact 2-line `RPDR / SIMULATOR` label).
+- Remains single-row down to `360px` mobile viewports with tighter responsive typography (ADR-018).
 
 ### 2.4 Home Confirmation Modal (`design/Home_button.jpeg`)
 - Triggered **every time** `Home` is clicked during an active simulation, and on `Settings` **only if any field was modified** (otherwise navigates immediately to Starting Page).
@@ -80,6 +81,7 @@ Navigation across Screens 1–4 is **strictly forward-only** via the `NEXT >` bu
    - Groups active contestants by challenge score tier from best to worst: `amazing`, `good`, `slightly above average`, `average`, `below average`, `very bad`.
    - Render **only non-empty tiers**.
    - Within each tier, order contestants by **cast/entry order** (matching their Settings row order) so challenge score rankings are **not spoiled** before Critiques.
+   - Each square double-bordered portrait frame displays a subtle centered contestant name beneath the frame alongside the group caption (consistent across narrative screens so silhouette-only casts stay readable; ADR-018).
    - Caption beneath each tier row uses exact English list formatting (Section 6).
    - Footer: `NEXT >`.
 
@@ -309,7 +311,7 @@ Evaluate in exact order:
 - `PPE`: Always formatted to 2 decimal places (`5.00`, `4.00`, `3.33`).
 
 ### 4.2 Status Color Semantics (WCAG-Accessible Tokens)
-Defined as CSS custom properties in `src/styles/tokens.css`, ensuring ≥ 4.5:1 text contrast on every status cell:
+Defined as CSS custom properties in `src/styles/tokens.css`, ensuring ≥ 4.5:1 text contrast on every status cell. Neutral light surfaces are paired with subtle WCAG-AA rose/magenta brand accent tokens for primary actions and restrained header/frame accents (ADR-018):
 
 | Placement | Visual Color |
 | --- | --- |

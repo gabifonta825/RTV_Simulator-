@@ -1,0 +1,120 @@
+.startHeader {
+  width: 100%;
+  padding: var(--space-6) var(--space-4) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.startTitle {
+  margin: 0;
+  font-size: clamp(1.5rem, 5vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--color-text);
+  line-height: 1.15;
+  padding-bottom: var(--space-2);
+  border-bottom: 3px solid var(--color-accent);
+}
+
+.startSubheader {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.startSubtitle {
+  font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+}
+
+.innerHeader {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3);
+  background-color: var(--color-surface);
+  border-bottom: 2px solid var(--color-accent-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.homeButton {
+  width: 2.5rem;
+  height: 2.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.homeButton:hover:not(:disabled) {
+  background-color: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.homeButton:disabled {
+  border-color: var(--color-border);
+  background-color: var(--color-surface-subtle);
+  color: var(--color-text-muted);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.innerTitle {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  text-align: center;
+  font-size: clamp(0.95rem, 3.8vw, 1.6rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.settingsIcon {
+  flex-shrink: 0;
+  color: var(--color-accent);
+}
+
+.brandBadge {
+  text-align: right;
+  font-size: clamp(0.625rem, 2.2vw, 0.75rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+  color: var(--color-accent-ink);
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .innerHeader {
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-6);
+  }
+
+  .homeButton {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
