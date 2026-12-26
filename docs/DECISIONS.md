@@ -186,3 +186,19 @@ Log of confirmed product, simulation-rule, and technical decisions for the RuPau
   - Using `currentEpisode === episodes.length + 1` on `finale_*` screens (inconsistent with `episodes` containing only competitive episodes `1..K`).
   - Silently stripping unknown properties or re-normalizing malformed names on import (masks tampered or corrupted save files instead of rejecting them clearly).
 - **Rationale:** Guarantees that any validated save file can be hydrated directly into the Phase 3 state machine without crashes, impossible screen states, or silent data loss while staying 100% faithful to `src/engine/` behaviors.
+
+---
+
+## ADR-017: Phase 3.1 Pure Reducer Contract & Modal/Sort Lifecycle
+- **Context:** Before implementing `src/state/seasonReducer.ts`, five state-machine details needed explicit confirmation so the reducer remains 100% pure (zero `Math.random`, `Date.now`, `localStorage`, React, or DOM side effects) and integrates cleanly with `src/engine/` and `src/persistence/`.
+- **Decision:**
+  1. **RNG injection via action payloads:** Actions that trigger engine simulation (`START_SIMULATION`, `NEXT_EPISODE`, `CHOOSE_TOP4_DECISION`, `CONFIRM_CASCADE_EDIT`) accept `rng: Rng` in their payload, allowing `seasonReducer` to call pure `src/engine/` functions directly while Phase 3.2's `useSeasonSimulator.ts` supplies the production RNG.
+  2. **Top 4 decision modal cancel & guards:** Support `CANCEL_TOP4_DECISION` (closes the modal and stays on `'results'` with `top4Decision: null` so the user can save or edit before permanently locking `top4Decision`). Guard `CHOOSE_TOP4_DECISION` as a no-op unless the modal is open, `screen === 'results'`, `top4Decision === null`, and exactly 4 survivors remain.
+  3. **Save hydration & error handling:** Restrict `LOAD_SAVE_DATA` (runs pure `validateSaveData`) and `LOAD_SAVE_ERROR` (records pre-parse `PersistenceError` from file reading) to `screen === 'start'`. Valid saves hydrate `SeasonState`, clear errors/modals, and reset `resultsSort`; invalid saves set `loadError` without mutating simulation state.
+  4. **Settings draft trimming & dirtiness check:** Clamp `contestantCount` to `8..18` (default `14`), retain hidden trailing draft rows when decrementing (validating and submitting only the visible `0..contestantCount - 1` slice), and compute `Settings` dirtiness purely against the blank default (`contestantCount !== 14` or any active row has a non-empty name or photo).
+  5. **Results sorting state, modal exclusivity & post-cascade screen reconciliation:** Track `resultsSort: ResultsSortState` in the reducer via `TOGGLE_RESULTS_SORT` (delegating to `toggleResultsSort` on `'results'` / `'finale_results'`). Reset `resultsSort` via `getDefaultResultsSort` when entering `'results'` / `'finale_results'`, hydrating a save, or completing a cascading edit that changes `episodes.length` or `finale` presence (preserve it on single-cell non-cascading edits). When a cascading edit from `'finale_results'` clears `finale`, transition `screen` back to `'results'` with `currentEpisode = episodes.length`. Represent modals as a single discriminated `activeModal` union so two modals can never open simultaneously.
+- **Alternatives Considered:**
+  - Computing episode results outside the reducer in the React hook (splits state transition invariants across two files and complicates deterministic unit testing).
+  - Keeping `resultsSort` only in component state (prevents consistent reset semantics on hydration, next episode, and cascading edits).
+  - Making the Top 4 modal non-dismissable (blocks users who want to save or undo an `ELIM` edit before locking `top4Decision`).
+- **Rationale:** Preserves strict functional purity and single-source-of-truth invariants across all screens, modals, edits, saves, and sorting behaviors before building UI components.

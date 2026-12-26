@@ -100,7 +100,7 @@ RTV_Simulator/
 - [x] Write thorough negative tests for malformed JSON, wrong `schemaVersion`, oversized files, SVG uploads, SVG data URLs, and out-of-range scores.
 
 ### Phase 3 — State Orchestration (`src/state/`, TDD)
-- [ ] **3.1 `seasonReducer.ts`:** Pure state machine covering all screens, Settings updates, episode advancement, `SAFE` auto-skip, Top 4 decision modal, manual edit & cascade confirmation, save hydration, and Home reset.
+- [x] **3.1 `seasonReducer.ts`:** Pure state machine covering all screens, Settings updates, episode advancement, `SAFE` auto-skip, Top 4 decision modal, manual edit & cascade confirmation, save hydration, and Home reset.
 - [ ] **3.2 `useSeasonSimulator.ts`:** Thin React hook wiring `seasonReducer`, default RNG, persistence helpers, and PNG export.
 
 ### Phase 4 — UI Components Matching `design/` & PNG Export (`src/components/`, `src/utils/`)
