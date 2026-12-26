@@ -81,8 +81,8 @@ RTV_Simulator/
   - Episode 1 PPE-gate bypass for both shantay/sashay and ties
   - Equal-score non-shantay tie-breaker (unique lower PPE out; equal PPE draw)
   - 3+-way partial multi-sashay (2 of 3 `< 7` with `PPE < 3`), partial multi-shantay (must cover all lowest scorers), and min-2-finalists safety guard (triple-sashay attempt at Final 4)
-- [ ] **1.5 `episode.ts`:** Competitive episode runner reading existing entries from `ScoreBook`, generating only missing challenge/lip-sync scores via injected `Rng`, computing pre-episode PPE, invoking `placements.ts` + `lipsync.ts`, and emitting `EpisodeRecord` + updated `ScoreBook`.
-- [ ] **1.6 `finale.ts`:** Top 4 trigger check, crowning by exact unrounded PPE, non-draw Final Lip Sync re-roll loop (with injected `Rng`), `WINNER` / `RUNNER UP` / bronze `ELIM` assignment, confirming Finale does not affect PPE. Test `5 → 3`, `4 → 2`, `Top 4`, `Top 3`, 2-way & 3-way ties.
+- [x] **1.5 `episode.ts`:** Competitive episode runner reading existing entries from `ScoreBook`, generating only missing challenge/lip-sync scores via injected `Rng`, computing pre-episode PPE, invoking `placements.ts` + `lipsync.ts`, and emitting `EpisodeRecord` + updated `ScoreBook`.
+- [x] **1.6 `finale.ts`:** Top 4 trigger check, crowning by exact unrounded PPE, non-draw Final Lip Sync re-roll loop (with injected `Rng`), `WINNER` / `RUNNER UP` / bronze `ELIM` assignment, confirming Finale does not affect PPE. Test `5 → 3`, `4 → 2`, `Top 4`, `Top 3`, 2-way & 3-way ties.
 - [ ] **1.7 `cascade.ts`:** Single-cell non-`ELIM` override (no rebalance/cascade) and `ELIM` transition cascading re-simulation:
   - Preserving existing challenge & lip sync scores
   - Generating only missing scores (revived queen / newly lip-syncing queen)
