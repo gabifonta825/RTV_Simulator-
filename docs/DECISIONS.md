@@ -167,3 +167,22 @@ Log of confirmed product, simulation-rule, and technical decisions for the RuPau
   - Re-rolling only the tied top scorers in a 3-way Final Lip Sync (risks displaying `WINNER (15)` beating `RUNNER UP (20)` on the Final Results Table).
   - Always awarding `LOW` or always awarding `WIN` on a single remaining group at `N >= 7` (either demotes contestants who clearly outscored the bottom or awards `WIN` to contestants who tied the entire cast on score).
 - **Rationale:** Keeps every competitive and finale state mathematically coherent, preserves visual clarity on the Results table, and aligns cleanly with the existing PPE and all-tied rules.
+
+---
+
+## ADR-016: Phase 2 Save File Contract & Validation Invariants
+- **Context:** Before implementing `src/persistence/schema.ts`, three save-contract details needed explicit confirmation (which `screen` values are valid in `.json` saves, what `currentEpisode` represents on `finale_*` screens, and whether strict object keys and pre-normalized contestant names are enforced), along with documenting how engine-aligned behaviors (`ScoreBook` preservation, manual overrides, and cascaded 4-contestant states) interact with import validation.
+- **Decision:**
+  1. **Active simulation screens only:** Imported `.json` saves allow only the 9 active simulation screens (`performance`, `safe`, `critiques`, `lipsync`, `results`, `finale_finalists`, `finale_lipsync`, `finale_crowning`, `finale_results`); reject `'start'` and `'settings'`. Require `episodes.length >= 1`, `finale === null` on episode screens, `finale !== null` on `finale_*` screens, `finale.hadFinalLipSync === true` on `'finale_lipsync'`, and at least one `'SAFE'` placement in the latest episode on `'safe'`.
+  2. **`currentEpisode` invariant:** Require `currentEpisode === episodes.length` across both competitive episode screens and `finale_*` screens (since the Season Finale is not a numbered competitive episode).
+  3. **Strict object validation & normalized names:** Reject unexpected extra properties at every save object level using strict Zod objects (`z.strictObject`), and require saved `Contestant.name` values to already be normalized per `SPEC.md` 2.2 (trimmed, single internal spaces, `1..40` characters, case-insensitive unique).
+  4. **Engine-aligned invariants:**
+     - `scoreBook` preserves entries for truncated episodes (`episodeNumber > episodes.length`) and earlier-eliminated contestants as long as `contestantId` exists and the key/scores are valid.
+     - Manually overridden `BTM 2` / `ELIM` cells outside `lipSyncContestantIds` do not require a `lipSyncScore` (ADR-015).
+     - `outcomeType` is not rejected when it diverges from `eliminatedIds` while `manualOverrideIds` is non-empty.
+     - `activeContestantIds.length === 4` is valid when `top4Decision` is `'top3'` or `null` (possible after cascading an existing episode down to 4 active contestants before `top4Decision` is set) and invalid when `top4Decision === 'top4'`.
+- **Alternatives Considered:**
+  - Allowing `'start'` or `'settings'` screens inside save files (unnecessary and weakens save integrity checks; loading always resumes an active simulation).
+  - Using `currentEpisode === episodes.length + 1` on `finale_*` screens (inconsistent with `episodes` containing only competitive episodes `1..K`).
+  - Silently stripping unknown properties or re-normalizing malformed names on import (masks tampered or corrupted save files instead of rejecting them clearly).
+- **Rationale:** Guarantees that any validated save file can be hydrated directly into the Phase 3 state machine without crashes, impossible screen states, or silent data loss while staying 100% faithful to `src/engine/` behaviors.

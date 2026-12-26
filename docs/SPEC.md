@@ -470,8 +470,10 @@ Starting from the edited episode `e`:
 
 ### 7.2 Save Import & Validation Security
 - Max imported `.json` file size: **10 MB**.
-- Validate strictly with **Zod** (`schemaVersion === 1`, valid integer ranges `1..36`, unique contestant IDs and names, valid placement enums, valid screen state, consistent cross-references).
-- Photo data URLs inside imported saves must match strict regex allowing **only** `data:image/jpeg;base64,...`, `data:image/png;base64,...`, or `data:image/webp;base64,...`. Explicitly reject `image/svg+xml`, `http://`, `https://`, and `javascript:` URLs.
+- Validate strictly with **Zod** (`schemaVersion === 1`, strict objects rejecting unexpected extra properties, valid ISO-8601 `savedAt` timestamp, valid integer score ranges `1..36`, `8..18` contestants with contiguous `order` `0..N-1`, unique IDs, and pre-normalized case-insensitive unique names of `1..40` chars).
+- Active simulation screens only: allow `performance`, `safe`, `critiques`, `lipsync`, `results`, `finale_finalists`, `finale_lipsync`, `finale_crowning`, and `finale_results` (reject `'start'` and `'settings'`). Require `episodes.length >= 1`, `currentEpisode === episodes.length` (including on `finale_*` screens), `finale === null` on episode screens, `finale !== null` on `finale_*` screens, `finale.hadFinalLipSync === true` on `'finale_lipsync'`, and at least one `'SAFE'` placement in the latest episode on `'safe'`.
+- Consistent cross-references: sequential episodes (`1..K`), active sets matching prior survivors (`>= 4` active, `>= 2` survivors, rejecting 4 active when `top4Decision === 'top4'` while allowing `'top3'` or `null`), canonical `scoreBook` keys (`contestantId:episodeNumber`) for known contestants (preserving truncated entries `> K` and earlier-eliminated contestants), required `challengeScore` for active contestants and `lipSyncScore` for `lipSyncContestantIds` (manual non-lip-sync `BTM 2`/`ELIM` overrides do not require `lipSyncScore`), and consistent `finale` finalists/placements/Final Lip Sync tie-break results. `outcomeType` may diverge from `eliminatedIds` when `manualOverrideIds` is non-empty.
+- Photo data URLs inside imported saves must match strict validation allowing **only** `data:image/jpeg;base64,...`, `data:image/png;base64,...`, or `data:image/webp;base64,...` with valid non-empty Base64 payloads. Explicitly reject `image/svg+xml`, `http://`, `https://`, and `javascript:` URLs.
 - Reject malformed or oversized files gracefully with a user-facing error message.
 
 ### 7.3 Client-Side Photo Upload & Compression
