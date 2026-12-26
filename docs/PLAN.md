@@ -65,9 +65,9 @@ RTV_Simulator/
 ### Phase 1 — Pure Simulation Engine (`src/engine/`, Strict TDD)
 *Each module follows `Red → Green → Refactor` with zero React/DOM imports and zero raw `Math.random()`.*
 
-- [ ] **1.1 `types.ts` & `rng.ts`:** Core domain types (`Contestant`, `Placement`, `ScoreBook`, `EpisodeRecord`, `FinaleResult`, `SeasonState`, `Top4Decision`) and `Rng` interface (`nextInt(min, max)`) + `createDefaultRng()` + deterministic test sequence RNG.
-- [ ] **1.2 `scoring.ts`:** Score-to-tier mapping (`1–36`), placement point table (`5..0`), exact unrounded PPE calculation (excluding blank & Finale cells), `.toFixed(2)` formatting. Test boundary values `1, 6, 7, 12, 13, 18, 19, 24, 25, 30, 31, 36` and floating-point precision (`10/3`, `null` in Ep 1).
-- [ ] **1.3 `placements.ts`:** Standard (`N >= 7`) & low-count (`N = 6, 5, 4`) baselines and full tie-breaking solver:
+- [x] **1.1 `types.ts` & `rng.ts`:** Core domain types (`Contestant`, `Placement`, `ScoreBook`, `EpisodeRecord`, `FinaleResult`, `SeasonState`, `Top4Decision`) and `Rng` interface (`nextInt(min, max)`) + `createDefaultRng()` + deterministic test sequence RNG.
+- [x] **1.2 `scoring.ts`:** Score-to-tier mapping (`1–36`), placement point table (`5..0`), exact unrounded PPE calculation (excluding blank & Finale cells), `.toFixed(2)` formatting. Test boundary values `1, 6, 7, 12, 13, 18, 19, 24, 25, 30, 31, 36` and floating-point precision (`10/3`, `null` in Ep 1).
+- [x] **1.3 `placements.ts`:** Standard (`N >= 7`) & low-count (`N = 6, 5, 4`) baselines and full tie-breaking solver:
   - 2-way and 3+-way `WIN` ties (`0 HIGH` on 3+ at `N >= 7` and 2+ at `N <= 6`)
   - 2nd-highest and 3rd-highest `HIGH` ties
   - 3rd-lowest `LOW` ties
@@ -75,7 +75,7 @@ RTV_Simulator/
   - Absolute-lowest 3+ tie (2 lowest PPE + tie cutoff, Ep 1 all enter)
   - Mandatory `>= 2` `BTM 2` pull-down at `N <= 6` and extreme all-tied guard
   - `N = 6` `[30, 25, 25, 20, 15, 10]` (`20 = SAFE`, `0 LOW`) and `[30, 30, 25, 20, 15, 10]` (`25 = SAFE`, `0 HIGH`)
-- [ ] **1.4 `lipsync.ts`:** Unified `M >= 2` lip sync resolver:
+- [x] **1.4 `lipsync.ts`:** Unified `M >= 2` lip sync resolver:
   - Standard 2-way elimination
   - Double shantay (`> 30` & `PPE >= 3`) and double sashay (`< 7` & `PPE < 3`)
   - Episode 1 PPE-gate bypass for both shantay/sashay and ties
