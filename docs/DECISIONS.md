@@ -234,3 +234,15 @@ Log of confirmed product, simulation-rule, and technical decisions for the RuPau
   - Closing modals on dimmed backdrop click (risks accidental dismissal on consequential decisions like Home reset, permanent Top 4 choice, and cascading re-simulation).
   - Relying solely on `Escape` to cancel `Top4DecisionModal` (less discoverable for mouse and touch users).
 - **Rationale:** Prevents accidental dismissals of consequential season-state confirmations while keeping every cancel/back path clearly visible and keyboard-accessible.
+
+---
+
+## ADR-020: Phase 4.3 Settings Submit Gating & Dismissible Inline Error Banners
+- **Context:** Before implementing Phase 4.3 screens (`StartingPage`, `SettingsPage`, `PerformanceScreen`, `SafeScreen`, `CritiquesScreen`, `LipSyncScreen`, `ResultsScreen`, `FinaleScreen`) and wiring `App.tsx`, two UX choices needed explicit confirmation: whether `START SIMULATION` should be visually disabled while Settings contains invalid rows, and how load, save, export, and manual-edit error states should be surfaced.
+- **Decision:**
+  1. **`SettingsPage` submit gating:** Visually disable `START SIMULATION` (`disabled`) whenever `validateSettingsDraft(settings)` returns any errors. Keep inline validation clear by showing `too_long`, `duplicate`, and `invalid_photo` errors immediately, showing `required` errors once a row is blurred, and displaying a concise helper summary above the button while invalid.
+  2. **Dismissible inline error banners:** Surface `loadError` (Starting Page), `manualEditError`, `saveError`, and `exportError` (Results / Final Results) as dismissible inline alert banners (`role="alert"`, styled with `--color-danger-bg`, `--color-danger-border`, and `--color-danger`) directly above the relevant footer/action area.
+- **Alternatives Considered:**
+  - Leaving `START SIMULATION` enabled and showing inline errors only after click (less immediate visual feedback about readiness).
+  - Toast notifications or browser `alert()` dialogs for errors (less accessible, easy to miss, and inconsistent with the inline wireframe layout).
+- **Rationale:** Gives immediate, accessible feedback about Settings validity and ensures every persistence or editing failure can be read and dismissed in context without blocking the rest of the screen.

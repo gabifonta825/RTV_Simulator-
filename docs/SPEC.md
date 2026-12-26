@@ -45,7 +45,7 @@ Season Finale Flow:
 - Main heading: `DRAG RACE SIMULATOR`
 - Subheader: `STARTING PAGE` with the `Home` icon rendered as **disabled** (non-interactive).
 - Two side-by-side action cards:
-  1. `LOAD A SIMULATION` (upload icon) — opens a `.json` file picker, validates the save file (see Section 7), and resumes from the exact saved state (episode/sub-screen/finale/results). Invalid files display a clear inline error message without altering app state.
+  1. `LOAD A SIMULATION` (upload icon) — opens a `.json` file picker, validates the save file (see Section 7), and resumes from the exact saved state (episode/sub-screen/finale/results). Invalid files display a dismissible inline alert banner (`role="alert"`) above the action area without altering app state (ADR-020).
   2. `START A NEW SIMULATION` (document icon) — navigates to `Settings`.
 
 ### 2.2 Settings (`design/2.jpeg`)
@@ -55,7 +55,7 @@ Season Finale Flow:
 - Each contestant row `i` (`1..x`):
   - Label: `i - Name`
   - Required text input for name.
-  - Validation rules: trim leading/trailing whitespace, collapse consecutive internal whitespace to a single space, max **40 characters**, non-empty, and **case-insensitive unique** across the active `x` rows. Show clear inline validation errors and disable/block `START SIMULATION` until valid.
+  - Validation rules: trim leading/trailing whitespace, collapse consecutive internal whitespace to a single space, max **40 characters**, non-empty, and **case-insensitive unique** across the active `x` rows. Show clear inline validation errors (immediately for duplicates, >40 characters, or invalid photos; on blur for empty required rows) and visually disable `START SIMULATION` while invalid alongside a concise helper summary (ADR-020).
   - Optional `Photo` upload control: accepts `image/jpeg`, `image/png`, `image/webp` up to **5 MB** raw size (rejects `image/svg+xml` and unsupported types with an inline error). Once uploaded, displays a small thumbnail preview and a remove (`×`) button. When absent, displays a built-in head-and-shoulders silhouette SVG matching the wireframe frames.
 - Primary button: `START SIMULATION`.
 
@@ -114,6 +114,7 @@ Navigation across Screens 1–4 is **strictly forward-only** via the `NEXT >` bu
    - Header: `EPISODE X RESULTS`
    - Cumulative season results table (detailed formatting, colors, sorting, and editing in Sections 4 and 5).
    - Subtle legend/tooltip clarifying lip sync cells (`Challenge / Lip Sync`).
+   - Any manual-edit, save, or export error appears as a dismissible inline alert banner (`role="alert"`) directly above the footer actions (ADR-020).
    - Footer: `SAVE SIMULATION` (download icon, left) and `NEXT > EPISODE` (right).
    - Exact numeric stats (challenge scores, lip sync scores, and PPE) appear **ONLY** on this screen and the Final Results Table.
 
@@ -135,6 +136,7 @@ Navigation across Screens 1–4 is **strictly forward-only** via the `NEXT >` bu
   3. Crowning announcement: `"[Name], congratulations, you are the winner of this season!"`.
 - **Final Results Table:**
   - Same table structure as Episode Results Table plus a trailing `Finale` column.
+  - Any manual-edit, save, or export error appears as a dismissible inline alert banner (`role="alert"`) directly above the footer actions (ADR-020).
   - Footer: `SAVE SIMULATION` (left) and `EXPORT AS PNG` (right, replacing `NEXT > EPISODE`).
 
 ---

@@ -1,0 +1,309 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-surface);
+}
+
+.main {
+  width: 100%;
+  max-width: 90rem;
+  margin: 0 auto;
+  flex: 1;
+  padding: var(--space-5) var(--space-4) var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.legend {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.scrollContainer {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.exportContainer {
+  display: inline-block;
+  min-width: 100%;
+  background-color: var(--color-surface);
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--font-size-sm);
+}
+
+.table th,
+.table td {
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  padding: 0;
+  vertical-align: middle;
+}
+
+.table tr > *:last-child {
+  border-right: none;
+}
+
+.table tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+.headerCell {
+  background-color: var(--color-surface-subtle);
+  color: var(--color-text);
+  font-weight: 800;
+  white-space: nowrap;
+  padding: var(--space-2) var(--space-3);
+  text-align: center;
+}
+
+.stickyCol {
+  position: sticky;
+  left: 0;
+  z-index: var(--z-sticky);
+  background-color: var(--color-surface);
+  box-shadow: 1px 0 0 var(--color-border-strong);
+}
+
+thead .stickyCol {
+  background-color: var(--color-surface-subtle);
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+}
+
+.sortButton {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sortButton:hover {
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent-ink);
+}
+
+.sortIconActive {
+  color: var(--color-accent-ink);
+  flex-shrink: 0;
+}
+
+.sortIconIdle {
+  color: var(--color-text-muted);
+  opacity: 0.65;
+  flex-shrink: 0;
+}
+
+.contestantCell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  min-width: 10rem;
+  max-width: 15rem;
+}
+
+.contestantName {
+  font-weight: 700;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.placementCell {
+  min-width: 7.75rem;
+  text-align: center;
+}
+
+.placementButton {
+  width: 100%;
+  height: 100%;
+  min-height: 3.1rem;
+  padding: var(--space-2);
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.placementButton:hover {
+  box-shadow: inset 0 0 0 2px rgba(15, 23, 42, 0.35);
+}
+
+.placementCell[data-placement='WIN'] {
+  background-color: var(--color-win-bg);
+  color: var(--color-win-text);
+}
+
+.placementCell[data-placement='HIGH'] {
+  background-color: var(--color-high-bg);
+  color: var(--color-high-text);
+}
+
+.placementCell[data-placement='SAFE'] {
+  background-color: var(--color-safe-bg);
+  color: var(--color-safe-text);
+}
+
+.placementCell[data-placement='LOW'] {
+  background-color: var(--color-low-bg);
+  color: var(--color-low-text);
+}
+
+.placementCell[data-placement='BTM 2'] {
+  background-color: var(--color-btm2-bg);
+  color: var(--color-btm2-text);
+}
+
+.placementCell[data-placement='ELIM'] {
+  background-color: var(--color-elim-bg);
+  color: var(--color-elim-text);
+}
+
+.blankCell {
+  background-color: var(--color-blank-bg);
+  min-width: 7.75rem;
+  height: 3.1rem;
+}
+
+.finaleCell {
+  min-width: 7.75rem;
+  padding: var(--space-2);
+  text-align: center;
+  font-size: var(--font-size-xs);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.finaleCell[data-finale='WINNER'] {
+  background-color: var(--color-winner-bg);
+  color: var(--color-winner-text);
+}
+
+.finaleCell[data-finale='RUNNER UP'] {
+  background-color: var(--color-runner-up-bg);
+  color: var(--color-runner-up-text);
+}
+
+.finaleCell[data-finale='ELIM'] {
+  background-color: var(--color-finale-elim-bg);
+  color: var(--color-finale-elim-text);
+}
+
+.ppeCell {
+  min-width: 4.5rem;
+  padding: var(--space-2) var(--space-3);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+}
+
+.errors {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+.saveButton,
+.primaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.saveButton {
+  border: 2px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.saveButton:hover {
+  background-color: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.primaryButton {
+  border: 2px solid var(--color-accent);
+  background-color: var(--color-accent);
+  color: var(--color-accent-text);
+  box-shadow: var(--shadow-sm);
+}
+
+.primaryButton:hover:not(:disabled) {
+  background-color: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+.primaryButton:active:not(:disabled) {
+  background-color: var(--color-accent-active);
+  border-color: var(--color-accent-active);
+}
+
+.primaryButton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

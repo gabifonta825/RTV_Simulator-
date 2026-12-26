@@ -106,7 +106,7 @@ RTV_Simulator/
 ### Phase 4 — UI Components Matching `design/` & PNG Export (`src/components/`, `src/utils/`)
 - [x] **4.1 Layout & Common:** `ErrorBoundary`, `AppHeader`, `ContestantAvatar` (photo or silhouette SVG), `TierGroup`, `PlacementEditPopover`.
 - [x] **4.2 Modals:** `HomeConfirmModal` (`design/Home_button.jpeg`), `Top4DecisionModal`, `CascadeConfirmModal` (all with focus trap, `Escape`, ARIA dialog roles).
-- [ ] **4.3 Screens:**
+- [x] **4.3 Screens:**
   - `StartingPage` (`design/1.jpeg`) — disabled `Home` icon, load error handling.
   - `SettingsPage` (`design/2.jpeg`) — stepper `8..18` default `14`, dynamic rows, inline name validation, photo thumbnail preview + remove `×`.
   - `PerformanceScreen` (`design/3.jpeg`) — non-empty tiers, cast order, no numeric scores.
