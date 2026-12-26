@@ -83,15 +83,15 @@ RTV_Simulator/
   - 3+-way partial multi-sashay (2 of 3 `< 7` with `PPE < 3`), partial multi-shantay (must cover all lowest scorers), and min-2-finalists safety guard (triple-sashay attempt at Final 4)
 - [x] **1.5 `episode.ts`:** Competitive episode runner reading existing entries from `ScoreBook`, generating only missing challenge/lip-sync scores via injected `Rng`, computing pre-episode PPE, invoking `placements.ts` + `lipsync.ts`, and emitting `EpisodeRecord` + updated `ScoreBook`.
 - [x] **1.6 `finale.ts`:** Top 4 trigger check, crowning by exact unrounded PPE, non-draw Final Lip Sync re-roll loop (with injected `Rng`), `WINNER` / `RUNNER UP` / bronze `ELIM` assignment, confirming Finale does not affect PPE. Test `5 → 3`, `4 → 2`, `Top 4`, `Top 3`, 2-way & 3-way ties.
-- [ ] **1.7 `cascade.ts`:** Single-cell non-`ELIM` override (no rebalance/cascade) and `ELIM` transition cascading re-simulation:
+- [x] **1.7 `cascade.ts`:** Single-cell non-`ELIM` override (no rebalance/cascade) and `ELIM` transition cascading re-simulation:
   - Preserving existing challenge & lip sync scores
   - Generating only missing scores (revived queen / newly lip-syncing queen)
   - Clearing manual overrides in episodes `> e`
   - Truncating excess competitive episodes without deleting `ScoreBook` entries
   - Re-running existing Finale vs clearing old Finale when active count exceeds threshold
   - Confirming `top4Decision` never changes
-- [ ] **1.8 `sorting.ts`:** Default latest-episode pinned-elimination sort, default Finale sort, clicked Episode/PPE header toggle (desc/asc, no pinning, blank cells always bottom, `PPE` tie-breaker flips, `name` always A–Z).
-- [ ] **1.9 `copy.ts`:** English list formatter (`"A and B"`, `"A, B and C"`), non-spoiler cast-order Performance Summary grouping, SAFE, Critiques, multi-WIN, 3+-way bottom, lip sync tier grouping (`both did` / `all did` / split lines), shantay/sashay variants, Top 4 prompt, and Finale templates.
+- [x] **1.8 `sorting.ts`:** Default latest-episode pinned-elimination sort, default Finale sort, clicked Episode/PPE header toggle (desc/asc, no pinning, blank cells always bottom, `PPE` tie-breaker flips, `name` always A–Z).
+- [x] **1.9 `copy.ts`:** English list formatter (`"A and B"`, `"A, B and C"`), non-spoiler cast-order Performance Summary grouping, SAFE, Critiques, multi-WIN, 3+-way bottom, lip sync tier grouping (`both did` / `all did` / split lines), shantay/sashay variants, Top 4 prompt, and Finale templates.
 
 ### Phase 2 — Persistence & Photo Processing (`src/persistence/`, Strict TDD)
 - [ ] **2.1 `schema.ts`:** Zod schema for `schemaVersion: 1`, integer bounds, unique IDs/names, cross-reference validation, 10 MB size limit, strict MIME/Base64 regex rejecting `image/svg+xml` and external URLs.
