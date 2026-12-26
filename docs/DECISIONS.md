@@ -151,3 +151,19 @@ Log of confirmed product, simulation-rule, and technical decisions for the RuPau
   - Auto-generating placeholder names when left blank (conflicts with required Name field).
   - Using external avatar URLs (breaks offline/local usage and introduces privacy/dependency risk).
 - **Rationale:** Clean offline UX, predictable copy formatting, and unambiguous contestant identification.
+
+---
+
+## ADR-015: Phase 1 Edge-Case Clarifications (Placements, Final Lip Sync & Manual Edits)
+- **Context:** Before starting Phase 1 TDD implementation, four minor edge cases were identified that were not explicitly pinned down in `SPEC.md`: (1) manual `ELIM` edits leaving fewer than 2 survivors, (2) manual edits changing a non-lip-sync cell to `BTM 2` or `ELIM` without a recorded `lipSyncScore`, (3) 3+-way Final Lip Sync top-score tie re-rolls, and (4) `N >= 7` scenarios where `remaining` (after reserving lip sync) collapses to a single score group (`R_0 === R_last`).
+- **Decision:**
+  1. **Manual `ELIM` edit min-2-survivors guard:** Reject/disallow any manual `ELIM` edit that would leave fewer than `2` surviving contestants after the edited episode (returning a typed validation error from the engine).
+  2. **Manual `BTM 2` / `ELIM` edit without `lipSyncScore`:** Do not fabricate a synthetic `lipSyncScore` when manually overriding a non-lip-sync cell to `BTM 2` or `ELIM`. Render `BTM 2 (challengeScore)` or `ELIM (challengeScore)` when absent, while keeping any previously stored `lipSyncScore` preserved in `ScoreBook` (displaying `challenge / lipSync` only when placement is `BTM 2`/`ELIM` and a `lipSyncScore` exists).
+  3. **3+-way Final Lip Sync top-score tie re-roll:** Whenever the highest Final Lip Sync score is tied, re-roll **all** Final Lip Sync participants together using the injected `Rng` until a unique highest score emerges (identical behavior to re-rolling tied participants for 2-way ties).
+  4. **`N >= 7` single remaining score group (`R_0 === R_last`):** Award `WIN` (`0 LOW`) when the group was **not** *saved-from-bottom* (strictly outscored the bottom, e.g., `[30, 30, 30, 30, 30, 10, 10]`). Keep `LOW` (`0 WIN`) when the group *was* *saved-from-bottom* (all `N >= 7` contestants tied on the exact same score with differing PPEs).
+- **Alternatives Considered:**
+  - Allowing manual edits to eliminate down to 1 or 0 contestants (creates impossible Finale states).
+  - Generating fake lip sync scores on manual override (invents a lip sync that never occurred in the simulation).
+  - Re-rolling only the tied top scorers in a 3-way Final Lip Sync (risks displaying `WINNER (15)` beating `RUNNER UP (20)` on the Final Results Table).
+  - Always awarding `LOW` or always awarding `WIN` on a single remaining group at `N >= 7` (either demotes contestants who clearly outscored the bottom or awards `WIN` to contestants who tied the entire cast on score).
+- **Rationale:** Keeps every competitive and finale state mathematically coherent, preserves visual clarity on the Results table, and aligns cleanly with the existing PPE and all-tied rules.

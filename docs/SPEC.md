@@ -198,8 +198,8 @@ Let `remaining` be all active contestants NOT selected for the lip sync, still g
 
 #### Step 2 — Assign `LOW` (Bottom Saved Contestants)
 - **Standard (`N >= 7`):**
-  - If any contestants were *saved-from-bottom* (from a tie in `G_last` or `G_prev`), **all** of them receive `LOW`, pushing out the next-lowest score group (which becomes eligible for `SAFE` or higher).
-  - Otherwise, the lowest remaining score group (`R_last`) receives `LOW` — if multiple contestants tie for 3rd-lowest score, **all** of them receive `LOW`.
+  - If any contestants were *saved-from-bottom* (from a tie in `G_last` or `G_prev`), **all** of them receive `LOW`, pushing out the next-lowest score group (which becomes eligible for `SAFE` or higher). *(If all `N >= 7` contestants tied on the exact same score with differing PPEs so the sole remaining group was *saved-from-bottom*, it still receives `LOW` with `0 WIN`.)*
+  - Otherwise, if `remaining` has only 1 score group (`R_0 === R_last`), leave it for Step 3 to earn `WIN` (`0 LOW`). When `remaining` has 2+ distinct score groups, the lowest remaining score group (`R_last`) receives `LOW` — if multiple contestants tie for 3rd-lowest score, **all** of them receive `LOW`.
 - **Low count (`N = 6`):**
   - If any contestants were *saved-from-bottom*, they receive `LOW` (subject to not displacing `WIN`/`HIGH` — see Step 3, higher placement wins).
   - Otherwise, `LOW` is filled only after `WIN`, `HIGH`, and `SAFE` rules below (so if a tie for `HIGH` leaves only 1 middle contestant, that contestant gets `SAFE` and there are `0 LOW`).
@@ -288,7 +288,7 @@ Evaluate in exact order:
   - All tied top-PPE finalists compete in a **Final Lip Sync** (integer score `1..36` each via injected `Rng`).
   - Finalists who did **not** tie for highest PPE do not lip sync and receive `ELIM` (bronze).
   - Double shantay and double sashay rules do **not** apply to the Final Lip Sync; it **cannot end in a draw**.
-  - If the highest final lip sync score is tied, **re-roll the tied participants' scores** using the injected `Rng` until a unique highest score emerges.
+  - If the highest final lip sync score is tied, **re-roll all Final Lip Sync participants' scores together** using the injected `Rng` until a unique highest score emerges (so `WINNER` strictly outscores every `RUNNER UP` on the Final Results Table).
   - Unique highest final lip sync score → `WINNER` (gold).
   - Other final lip sync participants → `RUNNER UP` (silver).
 - The Finale does **not** modify any contestant's `PPE`.
@@ -301,7 +301,7 @@ Evaluate in exact order:
 - `Contestants`: avatar thumbnail (or silhouette SVG) + contestant name.
 - `Episode 1 .. Episode K`:
   - Non-lip-sync placement: `WIN (36)`, `HIGH (32)`, `SAFE (22)`, `LOW (14)`
-  - Lip-sync placement: `BTM 2 (12 / 28)` or `ELIM (10 / 15)` (`challengeScore / lipSyncScore`).
+  - Lip-sync placement: `BTM 2 (12 / 28)` or `ELIM (10 / 15)` (`challengeScore / lipSyncScore`). If a contestant was manually overridden to `BTM 2` or `ELIM` without a recorded `lipSyncScore`, display `BTM 2 (12)` or `ELIM (10)`.
   - Post-elimination cell: **gray and completely blank** (no text, dash, or placeholder symbol).
 - `Finale` (only on Final Results Table):
   - Decided purely by PPE: `WINNER`, `RUNNER UP`.
@@ -354,9 +354,11 @@ Defined as CSS custom properties in `src/styles/tokens.css`, ensuring ≥ 4.5:1 
 ### 5.2 Manual Placement Editing UX
 - Clicking any **competitive episode** cell opens an inline popover/select listing: `WIN`, `HIGH`, `SAFE`, `LOW`, `BTM 2`, `ELIM`.
 - Blank post-elimination cells and `Finale` cells are **not** editable (to bring back an eliminated contestant, change her placement in her `ELIM` episode).
+- **Minimum-2-survivors guard:** Any manual `ELIM` edit that would leave fewer than `2` surviving contestants after the edited episode is rejected/disallowed (returning a typed validation error from the engine).
 - **Non-`ELIM` ↔ non-`ELIM` edits:**
   - Modify **only** that single cell's placement.
   - Other placements in that episode do **not** auto-rebalance.
+  - Changing a non-lip-sync cell to `BTM 2` or `ELIM` does **not** fabricate a synthetic `lipSyncScore`; any previously stored `lipSyncScore` in `ScoreBook` is preserved.
   - All PPE values recalculate immediately.
 - **`ELIM` transition edits** (`ELIM` → non-`ELIM` **or** non-`ELIM` → `ELIM`):
   - If later simulated episodes or a Finale exist, display a confirmation modal explaining that subsequent episodes will re-simulate and any manual overrides in episodes `> e` will be cleared.
