@@ -101,7 +101,7 @@ RTV_Simulator/
 
 ### Phase 3 — State Orchestration (`src/state/`, TDD)
 - [x] **3.1 `seasonReducer.ts`:** Pure state machine covering all screens, Settings updates, episode advancement, `SAFE` auto-skip, Top 4 decision modal, manual edit & cascade confirmation, save hydration, and Home reset.
-- [ ] **3.2 `useSeasonSimulator.ts`:** Thin React hook wiring `seasonReducer`, default RNG, persistence helpers, and PNG export.
+- [x] **3.2 `useSeasonSimulator.ts`:** Thin React hook wiring `seasonReducer`, default RNG, persistence helpers, and PNG export.
 
 ### Phase 4 — UI Components Matching `design/` & PNG Export (`src/components/`, `src/utils/`)
 - [ ] **4.1 Layout & Common:** `ErrorBoundary`, `AppHeader`, `ContestantAvatar` (photo or silhouette SVG), `TierGroup`, `PlacementEditPopover`.
