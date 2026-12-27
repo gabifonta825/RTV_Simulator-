@@ -115,8 +115,8 @@ RTV_Simulator/
   - `LipSyncScreen` (`design/6.jpeg`) — callout, grouped tier summary (no numeric scores), shantay/sashay variants.
   - `ResultsScreen` (`design/7.jpeg`) — sortable headers (`aria-sort`), status colors, `Challenge / Lip Sync` legend, inline edit popover, horizontal scroll with sticky `Contestants` column, `SAVE SIMULATION` + `NEXT > EPISODE`.
   - `FinaleScreen` + Final Results Table — finalists, optional Final Lip Sync, crowning, `EXPORT AS PNG` button.
-- [ ] **4.4 `src/utils/exportTablePng.ts`:** Off-screen cloned table export with `overflow: visible`, `width = scrollWidth`, `pixelRatio: 2`.
-- [ ] Write React Testing Library tests covering full screen flow, disabled `Home` icon on Starting Page, `Home` modal confirmation, `SAFE` skip at Final 4, inline editing/cascade prompt, save/load round-trip, and keyboard accessibility.
+- [x] **4.4 `src/utils/exportTablePng.ts`:** Off-screen cloned table export with `overflow: visible`, `width = scrollWidth`, `pixelRatio: 2`.
+- [x] Write React Testing Library tests covering full screen flow, disabled `Home` icon on Starting Page, `Home` modal confirmation, `SAFE` skip at Final 4, inline editing/cascade prompt, save/load round-trip, and keyboard accessibility.
 
 ### Phase 5 — Integration, Verification & Polish
 - [ ] Full-season deterministic integration tests (8, 14, and 18 contestants; double shantay; double sashay at Final 5 and Final 4; 3-way lip sync; PPE-tied Final Lip Sync; cascade edit revivals and truncations).

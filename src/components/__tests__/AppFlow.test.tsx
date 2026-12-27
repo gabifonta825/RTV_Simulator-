@@ -1,7 +1,13 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../App';
+
+const mockToPng = vi.fn<() => Promise<string>>();
+
+vi.mock('html-to-image', () => ({
+  toPng: () => mockToPng(),
+}));
 import {
   createSeededRng,
   createSequenceRng,
@@ -108,6 +114,10 @@ function makeStandardEp1Save(): SaveFileV1 {
 }
 
 describe('App end-to-end UI flow', () => {
+  afterEach(() => {
+    mockToPng.mockReset();
+    vi.restoreAllMocks();
+  });
   it('supports invalid save error dismissal, clean Home exit, and dirty Home confirmation modal', async () => {
     const user = userEvent.setup();
     const readSaveFile = vi.fn().mockResolvedValue({
@@ -295,5 +305,91 @@ describe('App end-to-end UI flow', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'HIGH (36)' })).toBeInTheDocument();
+  });
+
+  it('completes a real save/load JSON round-trip across Home reset', async () => {
+    const user = userEvent.setup();
+    let downloadedJson = '';
+    const deps = makeDeps({
+      rng: createSequenceRng([36, 33, 30, 27, 22, 18, 12, 8, 25, 10]),
+      downloadSaveFile: (json) => {
+        downloadedJson = json;
+      },
+      // Leave readSaveFile and serializeSeasonState as real production defaults.
+      readSaveFile: undefined,
+      serializeSeasonState: undefined,
+    });
+
+    render(<App deps={deps} />);
+
+    await user.click(screen.getByRole('button', { name: /START A NEW SIMULATION/i }));
+    for (let i = 0; i < 6; i += 1) {
+      await user.click(screen.getByRole('button', { name: /Decrease number of contestants/i }));
+    }
+    const nameInputs = screen.getAllByRole('textbox', { name: /^\d+ - Name$/ });
+    for (let i = 0; i < nameInputs.length; i += 1) {
+      await user.type(nameInputs[i] as HTMLElement, `Queen ${i + 1}`);
+    }
+    await user.click(screen.getByRole('button', { name: 'START SIMULATION' }));
+    // Advance Performance -> SAFE -> Critiques -> LipSync -> Results
+    for (let step = 0; step < 4; step += 1) {
+      await user.click(screen.getByRole('button', { name: /NEXT/i }));
+    }
+    expect(screen.getByRole('heading', { level: 1, name: 'EPISODE 1 RESULTS' })).toBeVisible();
+    expect(screen.getByText('WIN (36)')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /SAVE SIMULATION/i }));
+    expect(downloadedJson.length).toBeGreaterThan(0);
+
+    // Return to Starting Page via HomeConfirmModal
+    await user.click(screen.getByRole('button', { name: 'Home' }));
+    await user.click(screen.getByRole('button', { name: 'YES, RETURN' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'DRAG RACE SIMULATOR' })).toBeVisible();
+
+    // Load the real serialized JSON back through the real readSaveFile validator
+    const saveFile = new File([downloadedJson], 'roundtrip.json', { type: 'application/json' });
+    fireEvent.change(screen.getByLabelText(/Load simulation save file/i), {
+      target: { files: [saveFile] },
+    });
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'EPISODE 1 RESULTS' }),
+    ).toBeVisible();
+    expect(screen.getByText('WIN (36)')).toBeInTheDocument();
+    expect(screen.getByText('BTM 2 (12 / 25)')).toBeInTheDocument();
+    expect(screen.getByText('ELIM (8 / 10)')).toBeInTheDocument();
+  });
+
+  it('wires the Phase 4.4 exportTablePng adapter into App by default', async () => {
+    const user = userEvent.setup();
+    mockToPng.mockResolvedValue('data:image/png;base64,iVBORw0KGgo=');
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const save = make4ActiveSave('results');
+
+    render(
+      <App
+        deps={{
+          readSaveFile: vi.fn().mockResolvedValue({ ok: true, save }),
+        }}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText(/Load simulation save file/i), {
+      target: { files: [new File(['{}'], 'top4.json', { type: 'application/json' })] },
+    });
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'EPISODE 1 RESULTS' }),
+    ).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: /NEXT.*EPISODE/i }));
+    await user.click(screen.getByRole('button', { name: 'Finish Now (Top 4)' }));
+    await user.click(screen.getByRole('button', { name: /NEXT/i }));
+    await user.click(screen.getByRole('button', { name: /NEXT/i }));
+
+    await user.click(screen.getByRole('button', { name: /EXPORT AS PNG/i }));
+
+    expect(mockToPng).toHaveBeenCalledTimes(1);
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

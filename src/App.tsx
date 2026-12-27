@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { CascadeConfirmModal, HomeConfirmModal, Top4DecisionModal } from './components/modals';
 import {
   CritiquesScreen,
@@ -10,6 +11,7 @@ import {
   StartingPage,
 } from './components/screens';
 import { useSeasonSimulator, type UseSeasonSimulatorDeps } from './state';
+import { exportTablePng } from './utils/exportTablePng';
 
 export interface AppProps {
   deps?: UseSeasonSimulatorDeps;
@@ -20,7 +22,8 @@ export interface AppProps {
  * Zero simulation math, tie-breaking, or sorting lives here.
  */
 export function App({ deps }: AppProps = {}) {
-  const sim = useSeasonSimulator(deps);
+  const resolvedDeps = useMemo<UseSeasonSimulatorDeps>(() => ({ exportTablePng, ...deps }), [deps]);
+  const sim = useSeasonSimulator(resolvedDeps);
   const { state, activeModal } = { state: sim.state, activeModal: sim.state.activeModal };
   const latestEpisode = state.episodes[state.episodes.length - 1];
   const isModalOpen = activeModal.kind !== 'none';
