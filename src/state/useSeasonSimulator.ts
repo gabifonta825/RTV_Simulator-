@@ -68,6 +68,7 @@ export interface UseSeasonSimulatorReturn {
   cancelCascadeEdit: () => void;
   clearManualEditError: () => void;
   toggleResultsSort: (column: ResultsSortColumn) => void;
+  toggleShowChallengeScores: () => void;
   saveSimulation: () => boolean;
   clearSaveError: () => void;
   loadSimulationFile: (file: File) => Promise<boolean>;
@@ -228,6 +229,10 @@ export function useSeasonSimulator(deps?: UseSeasonSimulatorDeps): UseSeasonSimu
     dispatch({ type: 'TOGGLE_RESULTS_SORT', column });
   }, []);
 
+  const toggleShowChallengeScores = useCallback(() => {
+    dispatch({ type: 'TOGGLE_SHOW_CHALLENGE_SCORES' });
+  }, []);
+
   const clearSaveError = useCallback(() => {
     setSaveError(null);
   }, []);
@@ -355,6 +360,7 @@ export function useSeasonSimulator(deps?: UseSeasonSimulatorDeps): UseSeasonSimu
     cancelCascadeEdit,
     clearManualEditError,
     toggleResultsSort,
+    toggleShowChallengeScores,
     saveSimulation,
     clearSaveError,
     loadSimulationFile,

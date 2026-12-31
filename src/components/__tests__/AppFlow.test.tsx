@@ -35,7 +35,11 @@ function makeDeps(overrides?: Partial<UseSeasonSimulatorDeps>): UseSeasonSimulat
   };
 }
 
-function make4ActiveSave(screenName: SaveFileV1['screen'] = 'results'): SaveFileV1 {
+function make4ActiveSave(
+  screenName: SaveFileV1['screen'] = 'results',
+  options?: { tieTopPpe?: boolean },
+): SaveFileV1 {
+  const tieTopPpe = options?.tieTopPpe ?? false;
   const contestants: Contestant[] = Array.from({ length: 8 }, (_, idx) => ({
     id: `c-${idx + 1}`,
     order: idx,
@@ -47,8 +51,8 @@ function make4ActiveSave(screenName: SaveFileV1['screen'] = 'results'): SaveFile
     activeContestantIds: contestants.map((c) => c.id),
     placements: {
       'c-1': 'WIN',
-      'c-2': 'HIGH',
-      'c-3': 'SAFE',
+      'c-2': tieTopPpe ? 'WIN' : 'HIGH',
+      'c-3': tieTopPpe ? 'HIGH' : 'SAFE',
       'c-4': 'LOW',
       'c-5': 'ELIM',
       'c-6': 'ELIM',
@@ -62,8 +66,8 @@ function make4ActiveSave(screenName: SaveFileV1['screen'] = 'results'): SaveFile
   };
   const scoreBook: ScoreBook = {
     'c-1:1': { challengeScore: 35 },
-    'c-2:1': { challengeScore: 30 },
-    'c-3:1': { challengeScore: 22 },
+    'c-2:1': { challengeScore: tieTopPpe ? 35 : 30 },
+    'c-3:1': { challengeScore: tieTopPpe ? 28 : 22 },
     'c-4:1': { challengeScore: 15 },
     'c-5:1': { challengeScore: 5, lipSyncScore: 4 },
     'c-6:1': { challengeScore: 5, lipSyncScore: 3 },
@@ -391,5 +395,215 @@ describe('App end-to-end UI flow', () => {
     expect(mockToPng).toHaveBeenCalledTimes(1);
     expect(clickSpy).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('walks through a PPE-tied Finale full screen flow including Final Lip Sync re-roll with no numeric scores', async () => {
+    const user = userEvent.setup();
+    const save = make4ActiveSave('results', { tieTopPpe: true });
+    const deps = makeDeps({
+      rng: createSequenceRng([25, 25, 32, 18]),
+      readSaveFile: vi.fn().mockResolvedValue({ ok: true, save }),
+    });
+
+    const { container } = render(<App deps={deps} />);
+
+    fireEvent.change(screen.getByLabelText(/Load simulation save file/i), {
+      target: { files: [new File(['{}'], 'tied-top4.json', { type: 'application/json' })] },
+    });
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'EPISODE 1 RESULTS' }),
+    ).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: /NEXT.*EPISODE/i }));
+    await user.click(screen.getByRole('button', { name: 'Finish Now (Top 4)' }));
+
+    // Finalists announcement
+    expect(screen.getByRole('heading', { level: 1, name: 'SEASON FINALE' })).toBeVisible();
+    expect(screen.getByText("It's time for our Grand Finale!")).toBeInTheDocument();
+    expect(
+      screen.getByText('Finalists: Queen 1, Queen 2, Queen 3 and Queen 4'),
+    ).toBeInTheDocument();
+
+    // Final Lip Sync (no numeric scores)
+    await user.click(screen.getByRole('button', { name: /NEXT/i }));
+    expect(screen.getByText(/lipsync FOR THE CROWN!!!/)).toBeInTheDocument();
+    expect(screen.getByText('Queen 1 did amazing')).toBeInTheDocument();
+    expect(screen.getByText('Queen 2 did average')).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/\b(32|18|25)\b/);
+
+    // Crowning announcement
+    await user.click(screen.getByRole('button', { name: /NEXT/i }));
+    expect(
+      screen.getByText('Queen 1, congratulations, you are the winner of this season!'),
+    ).toBeInTheDocument();
+
+    // Final Results Table
+    await user.click(screen.getByRole('button', { name: /NEXT/i }));
+    expect(screen.getByText('WINNER (32)')).toBeInTheDocument();
+    expect(screen.getByText('RUNNER UP (18)')).toBeInTheDocument();
+    const queen3Row = screen.getByText('Queen 3').closest('tr') as HTMLTableRowElement;
+    const queen4Row = screen.getByText('Queen 4').closest('tr') as HTMLTableRowElement;
+    expect(within(queen3Row).getByText('ELIM')).toBeInTheDocument();
+    expect(within(queen4Row).getByText('ELIM')).toBeInTheDocument();
+  });
+
+  it('supports canceling CascadeConfirmModal and shows dismissible min-2-survivors alert banner', async () => {
+    const user = userEvent.setup();
+    const save = make4ActiveSave('results');
+    const deps = makeDeps({
+      rng: createSequenceRng([34, 28, 12, 8, 25, 10]),
+      readSaveFile: vi.fn().mockResolvedValue({ ok: true, save }),
+    });
+
+    render(<App deps={deps} />);
+
+    fireEvent.change(screen.getByLabelText(/Load simulation save file/i), {
+      target: { files: [new File(['{}'], 'top4.json', { type: 'application/json' })] },
+    });
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'EPISODE 1 RESULTS' }),
+    ).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: /NEXT.*EPISODE/i }));
+    await user.click(screen.getByRole('button', { name: 'One More Episode (Top 3)' }));
+    // Performance -> Critiques (SAFE skipped) -> Lip Sync -> Results
+    for (let step = 0; step < 3; step += 1) {
+      await user.click(screen.getByRole('button', { name: /NEXT/i }));
+    }
+    expect(screen.getByRole('heading', { level: 1, name: 'EPISODE 2 RESULTS' })).toBeVisible();
+
+    // Cancel cascade edit in Episode 1
+    await user.click(screen.getByRole('button', { name: 'ELIM (5 / 4)' }));
+    const ep1Menu = screen.getByRole('menu', { name: 'Edit placement for Queen 5, Episode 1' });
+    await user.click(within(ep1Menu).getByRole('menuitemradio', { name: 'SAFE' }));
+    expect(screen.getByRole('dialog', { name: 'Re-simulate later episodes?' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'CANCEL' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'ELIM (5 / 4)' })).toBeInTheDocument();
+
+    // Episode 2: Queen 3 (BTM 2) -> ELIM leaves 2 survivors (valid)
+    await user.click(screen.getByRole('button', { name: 'BTM 2 (12 / 25)' }));
+    const q3Menu = screen.getByRole('menu', { name: 'Edit placement for Queen 3, Episode 2' });
+    await user.click(within(q3Menu).getByRole('menuitemradio', { name: 'ELIM' }));
+    expect(screen.getByRole('button', { name: 'ELIM (12 / 25)' })).toBeInTheDocument();
+
+    // Episode 2: Queen 2 (HIGH) -> ELIM would leave 1 survivor (rejected with dismissible alert)
+    await user.click(screen.getByRole('button', { name: 'HIGH (28)' }));
+    const q2Menu = screen.getByRole('menu', { name: 'Edit placement for Queen 2, Episode 2' });
+    await user.click(within(q2Menu).getByRole('menuitemradio', { name: 'ELIM' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'At least 2 contestants must remain active after an episode.',
+    );
+    expect(screen.getByRole('button', { name: 'HIGH (28)' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Dismiss edit error' }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('supports end-to-end keyboard navigation across Home modal, placement popover, and column sort', async () => {
+    const user = userEvent.setup();
+    const save = makeStandardEp1Save();
+    const deps = makeDeps({
+      readSaveFile: vi.fn().mockResolvedValue({ ok: true, save }),
+    });
+
+    render(<App deps={deps} />);
+
+    fireEvent.change(screen.getByLabelText(/Load simulation save file/i), {
+      target: { files: [new File(['{}'], 'ep1.json', { type: 'application/json' })] },
+    });
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'EPISODE 1 RESULTS' }),
+    ).toBeVisible();
+
+    // Home button -> Enter opens modal with NO, GO BACK focused -> Escape restores focus
+    const homeButton = screen.getByRole('button', { name: 'Home' });
+    homeButton.focus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'NO, GO BACK' })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(homeButton).toHaveFocus();
+
+    // Placement cell -> Enter opens popover with WIN focused -> Escape restores focus
+    const winButton = screen.getByRole('button', { name: 'WIN (36)' });
+    winButton.focus();
+    await user.keyboard('{Enter}');
+    const menu = screen.getByRole('menu', { name: 'Edit placement for Queen 1, Episode 1' });
+    expect(within(menu).getByRole('menuitemradio', { name: 'WIN' })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(winButton).toHaveFocus();
+
+    // Re-open -> ArrowDown to HIGH -> Enter updates cell and PPE
+    await user.keyboard('{Enter}');
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(screen.getByRole('button', { name: 'HIGH (36)' })).toBeInTheDocument();
+    const queen1Row = screen.getByText('Queen 1').closest('tr') as HTMLTableRowElement;
+    expect(within(queen1Row).getByText('4.00')).toBeInTheDocument();
+
+    // Sort by PPE header via keyboard
+    const ppeSortButton = screen.getByRole('button', { name: 'Sort by PPE' });
+    ppeSortButton.focus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('columnheader', { name: 'PPE' })).toHaveAttribute(
+      'aria-sort',
+      'descending',
+    );
+  });
+
+  it('persists Show challenge scores toggle OFF across edits and episode navigation without losing scores', async () => {
+    const user = userEvent.setup();
+    const save = makeStandardEp1Save();
+    const deps = makeDeps({
+      rng: createSequenceRng([35, 31, 26, 20, 16, 11, 7, 22, 9]),
+      readSaveFile: vi.fn().mockResolvedValue({ ok: true, save }),
+    });
+
+    render(<App deps={deps} />);
+
+    fireEvent.change(screen.getByLabelText(/Load simulation save file/i), {
+      target: { files: [new File(['{}'], 'ep1.json', { type: 'application/json' })] },
+    });
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'EPISODE 1 RESULTS' }),
+    ).toBeVisible();
+
+    const toggle = screen.getByRole('switch', { name: 'Show challenge scores' });
+    expect(toggle).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByText('WIN (36)')).toBeInTheDocument();
+
+    // Toggle OFF -> scores hidden, placements & PPE visible
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-checked', 'false');
+    expect(screen.queryByText('WIN (36)')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'WIN' })).toBeInTheDocument();
+
+    // Manual placement edit while OFF still updates placement and PPE
+    await user.click(screen.getByRole('button', { name: 'WIN' }));
+    const menu = screen.getByRole('menu', { name: 'Edit placement for Queen 1, Episode 1' });
+    await user.click(within(menu).getByRole('menuitemradio', { name: 'HIGH' }));
+    const queen1Row = screen.getByText('Queen 1').closest('tr') as HTMLTableRowElement;
+    expect(within(queen1Row).getByText('4.00')).toBeInTheDocument();
+
+    // Navigate to Episode 2 Results via NEXT EPISODE button
+    await user.click(screen.getByRole('button', { name: 'NEXT EPISODE' }));
+    for (let step = 0; step < 4; step += 1) {
+      await user.click(screen.getByRole('button', { name: /NEXT/i }));
+    }
+    expect(screen.getByRole('heading', { level: 1, name: 'EPISODE 2 RESULTS' })).toBeVisible();
+
+    // Switch stays OFF and hides both Episode 1 and Episode 2 scores
+    const ep2Toggle = screen.getByRole('switch', { name: 'Show challenge scores' });
+    expect(ep2Toggle).toHaveAttribute('aria-checked', 'false');
+    expect(screen.queryByText('HIGH (36)')).not.toBeInTheDocument();
+    expect(screen.queryByText('WIN (35)')).not.toBeInTheDocument();
+
+    // Toggle back ON -> restores exact underlying scores for both episodes
+    await user.click(ep2Toggle);
+    expect(ep2Toggle).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByText('HIGH (36)')).toBeInTheDocument();
+    expect(screen.getByText('WIN (35)')).toBeInTheDocument();
   });
 });

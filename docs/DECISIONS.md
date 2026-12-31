@@ -246,3 +246,17 @@ Log of confirmed product, simulation-rule, and technical decisions for the RuPau
   - Leaving `START SIMULATION` enabled and showing inline errors only after click (less immediate visual feedback about readiness).
   - Toast notifications or browser `alert()` dialogs for errors (less accessible, easy to miss, and inconsistent with the inline wireframe layout).
 - **Rationale:** Gives immediate, accessible feedback about Settings validity and ensures every persistence or editing failure can be read and dismissed in context without blocking the rest of the screen.
+
+---
+
+## ADR-021: Challenge Score Visibility Toggle, Pink & Magenta Theme & `NEXT EPISODE >` Button Order
+- **Context:** After initial release, the user requested three targeted UI updates while keeping all simulation logic, persistence schema, and existing status colors intact: (1) an on/off toggle above the Results table to hide/show score values persistently across episode navigation, (2) a Drag Race-inspired pink and magenta color scheme using reusable theme tokens with strong contrast, and (3) fixing the Next Episode button from `NEXT > EPISODE` to `NEXT EPISODE >` on a single line.
+- **Decision:**
+  1. **Score visibility toggle:** Add `showChallengeScores: boolean` (default `true`) to pure `SimulatorState` in `src/state/seasonReducer.ts` (outside `SeasonState` / `SaveFileV1` so save compatibility remains unchanged) with a `TOGGLE_SHOW_CHALLENGE_SCORES` action. Render an accessible `role="switch"` control labeled `"Show challenge scores"` in a toolbar outside the PNG export container above the Results / Final Results table. Pass `showChallengeScores` to `formatEpisodeCellText` and `formatFinaleCellText` so toggling OFF hides score parentheses while keeping placements, contestant names, PPE, cell dimensions, column alignment, and `scoreBook` data intact across episode transitions and edits.
+  2. **Pink & magenta theme tokens:** Update `src/styles/tokens.css` to replace neutral white backgrounds with Drag Race pink (`--color-bg: #f9c6dc`, `--color-surface: #fde4ee`, `--color-surface-elevated: #fff2f7`, `--color-surface-muted: #f5b7d2`, `--color-surface-subtle: #fbcfe2`), magenta headers/accents/toggle (`--color-accent: #c2185b`, `--color-accent-hover: #880e4f`, `--color-accent-active: #6a093c`, `--color-table-header-bg: #c2185b`), and high-contrast plum text (`--color-text: #2d0b1e`, `--color-text-muted: #5c2240`). Keep all 10 existing WCAG-AA status cell color tokens unchanged. Resolve PNG export background dynamically from `--color-surface` (with `#fde4ee` fallback).
+  3. **`NEXT EPISODE >` button layout:** Replace `<span>NEXT</span><ChevronRight /><span>EPISODE</span>` with `<span>NEXT EPISODE</span><ChevronRight />`, enforce `white-space: nowrap`, and keep the chevron icon non-shrinking (`flex-shrink: 0`) with horizontal gap spacing.
+- **Alternatives Considered:**
+  - Component-local `useState` for the score toggle (would reset whenever `<ResultsScreen />` unmounts between episodes).
+  - Adding `showChallengeScores` to `SaveFileV1` (unnecessary breaking change to the strict `schemaVersion: 1` save contract).
+  - Changing table status cell colors alongside the theme (explicitly ruled out so placement indicators stay distinct and unmistakable).
+- **Rationale:** Satisfies all three user-requested updates with minimal, clean architectural changes, strict WCAG AA/AAA text contrast, persistent UX across episodes, and intact save/export/simulation behavior.

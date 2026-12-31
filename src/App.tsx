@@ -114,6 +114,7 @@ export function App({ deps }: AppProps = {}) {
           finale={state.finale}
           isFinaleResults={state.screen === 'finale_results'}
           sort={state.resultsSort}
+          showChallengeScores={state.showChallengeScores}
           isModalOpen={isModalOpen}
           isExportingPng={sim.isExportingPng}
           manualEditError={state.manualEditError}
@@ -121,6 +122,7 @@ export function App({ deps }: AppProps = {}) {
           exportError={sim.exportError}
           onHome={sim.requestHome}
           onToggleSort={sim.toggleResultsSort}
+          onToggleShowChallengeScores={sim.toggleShowChallengeScores}
           onRequestManualEdit={sim.requestManualEdit}
           onClearManualEditError={sim.clearManualEditError}
           onSave={sim.saveSimulation}

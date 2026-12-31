@@ -67,6 +67,7 @@ describe('ResultsScreen', () => {
         finale={null}
         isFinaleResults={false}
         sort={{ column: { kind: 'episode', episodeNumber: 2 }, direction: 'desc' }}
+        showChallengeScores={true}
         isModalOpen={false}
         isExportingPng={false}
         manualEditError={null}
@@ -74,6 +75,7 @@ describe('ResultsScreen', () => {
         exportError={null}
         onHome={vi.fn()}
         onToggleSort={onToggleSort}
+        onToggleShowChallengeScores={vi.fn()}
         onRequestManualEdit={vi.fn()}
         onClearManualEditError={vi.fn()}
         onSave={onSave}
@@ -115,7 +117,12 @@ describe('ResultsScreen', () => {
     await user.click(screen.getByRole('button', { name: /SAVE SIMULATION/i }));
     expect(onSave).toHaveBeenCalledTimes(1);
 
-    await user.click(screen.getByRole('button', { name: /NEXT.*EPISODE/i }));
+    const nextButton = screen.getByRole('button', { name: 'NEXT EPISODE' });
+    expect(nextButton.children).toHaveLength(2);
+    expect(nextButton.children[0]?.tagName).toBe('SPAN');
+    expect(nextButton.children[0]?.textContent).toBe('NEXT EPISODE');
+    expect(nextButton.children[1]?.tagName.toLowerCase()).toBe('svg');
+    await user.click(nextButton);
     expect(onNextEpisode).toHaveBeenCalledTimes(1);
   });
 
@@ -132,6 +139,7 @@ describe('ResultsScreen', () => {
         finale={null}
         isFinaleResults={false}
         sort={{ column: { kind: 'episode', episodeNumber: 2 }, direction: 'desc' }}
+        showChallengeScores={true}
         isModalOpen={false}
         isExportingPng={false}
         manualEditError={null}
@@ -139,6 +147,7 @@ describe('ResultsScreen', () => {
         exportError={null}
         onHome={vi.fn()}
         onToggleSort={vi.fn()}
+        onToggleShowChallengeScores={vi.fn()}
         onRequestManualEdit={onRequestManualEdit}
         onClearManualEditError={vi.fn()}
         onSave={vi.fn()}
@@ -172,6 +181,7 @@ describe('ResultsScreen', () => {
         finale={FINALE}
         isFinaleResults={true}
         sort={{ column: { kind: 'finale' }, direction: 'desc' }}
+        showChallengeScores={true}
         isModalOpen={false}
         isExportingPng={false}
         manualEditError="min_two_survivors_required"
@@ -179,6 +189,7 @@ describe('ResultsScreen', () => {
         exportError="Export failed."
         onHome={vi.fn()}
         onToggleSort={vi.fn()}
+        onToggleShowChallengeScores={vi.fn()}
         onRequestManualEdit={vi.fn()}
         onClearManualEditError={onClearManualEditError}
         onSave={vi.fn()}
@@ -214,5 +225,104 @@ describe('ResultsScreen', () => {
     const passedElement = onExportPng.mock.calls[0]?.[0];
     expect(passedElement).toBeInstanceOf(HTMLElement);
     expect(passedElement.querySelector('table')).not.toBeNull();
+  });
+
+  it('renders the Show challenge scores switch and hides only score values when toggled off', async () => {
+    const user = userEvent.setup();
+    const onToggleShowChallengeScores = vi.fn();
+    const onRequestManualEdit = vi.fn();
+
+    const { rerender } = render(
+      <ResultsScreen
+        currentEpisode={2}
+        contestants={CAST}
+        episodes={EPISODES}
+        scoreBook={SCORE_BOOK}
+        finale={FINALE}
+        isFinaleResults={true}
+        sort={{ column: { kind: 'finale' }, direction: 'desc' }}
+        showChallengeScores={true}
+        isModalOpen={false}
+        isExportingPng={false}
+        manualEditError={null}
+        saveError={null}
+        exportError={null}
+        onHome={vi.fn()}
+        onToggleSort={vi.fn()}
+        onToggleShowChallengeScores={onToggleShowChallengeScores}
+        onRequestManualEdit={onRequestManualEdit}
+        onClearManualEditError={vi.fn()}
+        onSave={vi.fn()}
+        onClearSaveError={vi.fn()}
+        onNextEpisode={vi.fn()}
+        onExportPng={vi.fn()}
+        onClearExportError={vi.fn()}
+      />,
+    );
+
+    const toggle = screen.getByRole('switch', { name: 'Show challenge scores' });
+    expect(toggle).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByText('WIN (33)')).toBeInTheDocument();
+    expect(screen.getByText('WINNER (32)')).toBeInTheDocument();
+
+    await user.click(toggle);
+    expect(onToggleShowChallengeScores).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <ResultsScreen
+        currentEpisode={2}
+        contestants={CAST}
+        episodes={EPISODES}
+        scoreBook={SCORE_BOOK}
+        finale={FINALE}
+        isFinaleResults={true}
+        sort={{ column: { kind: 'finale' }, direction: 'desc' }}
+        showChallengeScores={false}
+        isModalOpen={false}
+        isExportingPng={false}
+        manualEditError={null}
+        saveError={null}
+        exportError={null}
+        onHome={vi.fn()}
+        onToggleSort={vi.fn()}
+        onToggleShowChallengeScores={onToggleShowChallengeScores}
+        onRequestManualEdit={onRequestManualEdit}
+        onClearManualEditError={vi.fn()}
+        onSave={vi.fn()}
+        onClearSaveError={vi.fn()}
+        onNextEpisode={vi.fn()}
+        onExportPng={vi.fn()}
+        onClearExportError={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('switch', { name: 'Show challenge scores' })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    );
+    expect(screen.queryByText(/Challenge \/ Lip Sync/)).not.toBeInTheDocument();
+    expect(screen.queryByText('WIN (33)')).not.toBeInTheDocument();
+    expect(screen.queryByText('BTM 2 (12 / 28)')).not.toBeInTheDocument();
+    expect(screen.queryByText('WINNER (32)')).not.toBeInTheDocument();
+    expect(screen.queryByText('RUNNER UP (20)')).not.toBeInTheDocument();
+
+    // Placement labels, contestant names, blank cells, and PPE remain visible and aligned.
+    expect(screen.getAllByText('WIN').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText('HIGH').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText('BTM 2').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('WINNER')).toBeInTheDocument();
+    expect(screen.getByText('RUNNER UP')).toBeInTheDocument();
+    expect(screen.getByText('Alpha')).toBeInTheDocument();
+    expect(screen.getByText('Delta')).toBeInTheDocument();
+    expect(screen.getByText('5.00')).toBeInTheDocument();
+    expect(screen.getByText('0.00')).toBeInTheDocument();
+
+    // Manual edit popover still works while scores are hidden.
+    const alphaRow = screen.getByText('Alpha').closest('tr') as HTMLTableRowElement;
+    const alphaButtons = within(alphaRow).getAllByRole('button');
+    await user.click(alphaButtons[1] as HTMLElement);
+    const menu = screen.getByRole('menu', { name: 'Edit placement for Alpha, Episode 2' });
+    await user.click(within(menu).getByRole('menuitemradio', { name: 'SAFE' }));
+    expect(onRequestManualEdit).toHaveBeenCalledWith(2, 'c-1', 'SAFE');
   });
 });

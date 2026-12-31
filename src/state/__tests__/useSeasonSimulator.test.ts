@@ -635,4 +635,60 @@ describe('useSeasonSimulator', () => {
     expect(result.current.exportError).toBeNull();
     expect(result.current.photoErrors).toEqual({});
   });
+
+  it('defaults showChallengeScores ON, toggles it, keeps save output valid, and persists across navigation', async () => {
+    const save = buildValidSave();
+    const serializeSeasonState = vi.fn((state, savedAt) =>
+      JSON.stringify(createSaveFile(state, savedAt ?? FIXED_SAVED_AT)),
+    );
+    const deps = makeDeps({
+      serializeSeasonState,
+      readSaveFile: vi.fn().mockResolvedValue({
+        ok: true,
+        save,
+        state: {
+          screen: save.screen,
+          currentEpisode: save.currentEpisode,
+          contestants: save.contestants,
+          scoreBook: save.scoreBook,
+          episodes: save.episodes,
+          top4Decision: save.top4Decision,
+          finale: save.finale,
+        },
+      }),
+    });
+    const { result } = renderHook(() => useSeasonSimulator(deps));
+
+    expect(result.current.state.showChallengeScores).toBe(true);
+    await act(async () => {
+      await result.current.loadSimulationFile(
+        new File(['{}'], 'save.json', { type: 'application/json' }),
+      );
+    });
+
+    act(() => {
+      result.current.toggleShowChallengeScores();
+    });
+    expect(result.current.state.showChallengeScores).toBe(false);
+
+    // Save still produces a strict SaveFileV1 without showChallengeScores
+    act(() => {
+      expect(result.current.saveSimulation()).toBe(true);
+    });
+    const savedState = serializeSeasonState.mock.calls[0]?.[0];
+    expect(savedState).toBeDefined();
+    expect('showChallengeScores' in savedState).toBe(false);
+
+    // Persists across Next Episode
+    act(() => {
+      result.current.nextEpisode();
+    });
+    expect(result.current.state.currentEpisode).toBe(2);
+    expect(result.current.state.showChallengeScores).toBe(false);
+
+    act(() => {
+      result.current.toggleShowChallengeScores();
+    });
+    expect(result.current.state.showChallengeScores).toBe(true);
+  });
 });

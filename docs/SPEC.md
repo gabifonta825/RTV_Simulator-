@@ -112,11 +112,11 @@ Navigation across Screens 1–4 is **strictly forward-only** via the `NEXT >` bu
 
 5. **Episode Results Table (`design/7.jpeg`):**
    - Header: `EPISODE X RESULTS`
+   - Toolbar above table: legend clarifying lip sync cells (`Challenge / Lip Sync`, shown when scores are visible) and an accessible `Show challenge scores` toggle switch (defaults to **ON**, persists in session state across episode navigation and edits without mutating `scoreBook` or `SaveFileV1`).
    - Cumulative season results table (detailed formatting, colors, sorting, and editing in Sections 4 and 5).
-   - Subtle legend/tooltip clarifying lip sync cells (`Challenge / Lip Sync`).
    - Any manual-edit, save, or export error appears as a dismissible inline alert banner (`role="alert"`) directly above the footer actions (ADR-020).
-   - Footer: `SAVE SIMULATION` (download icon, left) and `NEXT > EPISODE` (right).
-   - Exact numeric stats (challenge scores, lip sync scores, and PPE) appear **ONLY** on this screen and the Final Results Table.
+   - Footer: `SAVE SIMULATION` (download icon, left) and `NEXT EPISODE >` (right, single line with chevron after the label; ADR-021).
+   - Exact numeric stats (challenge scores, lip sync scores, and PPE) appear **ONLY** on this screen and the Final Results Table (and can be hidden in the table via `Show challenge scores`).
 
 ### 2.6 Top 4 Decision Modal
 - **Trigger:** Shown **only** when starting a new episode with **exactly `4` active contestants** and `top4Decision` is still `null`.
@@ -137,7 +137,7 @@ Navigation across Screens 1–4 is **strictly forward-only** via the `NEXT >` bu
 - **Final Results Table:**
   - Same table structure as Episode Results Table plus a trailing `Finale` column.
   - Any manual-edit, save, or export error appears as a dismissible inline alert banner (`role="alert"`) directly above the footer actions (ADR-020).
-  - Footer: `SAVE SIMULATION` (left) and `EXPORT AS PNG` (right, replacing `NEXT > EPISODE`).
+  - Footer: `SAVE SIMULATION` (left) and `EXPORT AS PNG` (right, replacing `NEXT EPISODE >`).
 
 ---
 
@@ -305,16 +305,16 @@ Evaluate in exact order:
 ### 4.1 Columns & Cell Formats
 - `Contestants`: avatar thumbnail (or silhouette SVG) + contestant name.
 - `Episode 1 .. Episode K`:
-  - Non-lip-sync placement: `WIN (36)`, `HIGH (32)`, `SAFE (22)`, `LOW (14)`
-  - Lip-sync placement: `BTM 2 (12 / 28)` or `ELIM (10 / 15)` (`challengeScore / lipSyncScore`). If a contestant was manually overridden to `BTM 2` or `ELIM` without a recorded `lipSyncScore`, display `BTM 2 (12)` or `ELIM (10)`.
+  - Non-lip-sync placement: `WIN (36)`, `HIGH (32)`, `SAFE (22)`, `LOW (14)` (or placement label only when `Show challenge scores` is toggled **OFF**).
+  - Lip-sync placement: `BTM 2 (12 / 28)` or `ELIM (10 / 15)` (`challengeScore / lipSyncScore`). If a contestant was manually overridden to `BTM 2` or `ELIM` without a recorded `lipSyncScore`, display `BTM 2 (12)` or `ELIM (10)`. When `Show challenge scores` is toggled **OFF**, display `BTM 2` or `ELIM` only while keeping cell dimensions, column alignment, and underlying `scoreBook` values intact.
   - Post-elimination cell: **gray and completely blank** (no text, dash, or placeholder symbol).
 - `Finale` (only on Final Results Table):
   - Decided purely by PPE: `WINNER`, `RUNNER UP`.
-  - Decided by Final Lip Sync: `WINNER (31)`, `RUNNER UP (24)`, `ELIM` (bronze, for finalists outside the tie).
+  - Decided by Final Lip Sync: `WINNER (31)`, `RUNNER UP (24)`, `ELIM` (bronze, for finalists outside the tie). When `Show challenge scores` is toggled **OFF**, display `WINNER`, `RUNNER UP`, `ELIM` without score parentheses.
 - `PPE`: Always formatted to 2 decimal places (`5.00`, `4.00`, `3.33`).
 
 ### 4.2 Status Color Semantics (WCAG-Accessible Tokens)
-Defined as CSS custom properties in `src/styles/tokens.css`, ensuring ≥ 4.5:1 text contrast on every status cell. Neutral light surfaces are paired with subtle WCAG-AA rose/magenta brand accent tokens for primary actions and restrained header/frame accents (ADR-018):
+Defined as CSS custom properties in `src/styles/tokens.css`, ensuring ≥ 4.5:1 text contrast on every status cell. The app uses a Drag Race-inspired pink and magenta theme (`#F9C6DC` page background, `#FDE4EE` / `#FFF2F7` pink surfaces, `#C2185B` magenta headers/primary actions/active toggle, `#880E4F` hover/emphasis, `#2D0B1E` / `#5C2240` high-contrast plum text) while keeping all 10 table placement/status cell colors distinct and unchanged (ADR-021):
 
 | Placement | Visual Color |
 | --- | --- |
@@ -381,7 +381,7 @@ Starting from the edited episode `e`:
    - Otherwise, re-run competitive episode `k` using existing `ScoreBook` entries for `(contestantId, k)`, generating challenge or lip sync scores via injected `Rng` **only where missing and required**.
 5. After the loop:
    - If the active count satisfies the finale condition (`<= 3`, or `4 && top4Decision === 'top4'`) and a Finale previously existed: **re-run the Finale** with the updated finalists/PPE.
-   - If the active count **exceeds** the finale threshold (`> 4`, or `4 && top4Decision === 'top3'`): **clear the old Finale** (if any) without auto-creating brand-new unseen episodes, so the user can continue via `NEXT > EPISODE`.
+   - If the active count **exceeds** the finale threshold (`> 4`, or `4 && top4Decision === 'top3'`): **clear the old Finale** (if any) without auto-creating brand-new unseen episodes, so the user can continue via `NEXT EPISODE >`.
    - `top4Decision` is **never** changed by cascading re-simulation.
 
 ---

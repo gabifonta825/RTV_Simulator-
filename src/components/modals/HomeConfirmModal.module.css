@@ -66,11 +66,12 @@
 
 .cancelButton {
   border: 2px solid var(--color-border-strong);
-  background-color: var(--color-surface);
+  background-color: var(--color-surface-elevated);
   color: var(--color-text);
 }
 
 .cancelButton:hover {
   background-color: var(--color-surface-subtle);
-  border-color: var(--color-text);
+  border-color: var(--color-accent-hover);
+  color: var(--color-accent-ink);
 }

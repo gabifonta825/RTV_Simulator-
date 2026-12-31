@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_EXPORT_PNG_FILENAME, EXPORT_PIXEL_RATIO, exportTablePng } from '../exportTablePng';
+import {
+  DEFAULT_EXPORT_BACKGROUND_COLOR,
+  DEFAULT_EXPORT_PNG_FILENAME,
+  EXPORT_PIXEL_RATIO,
+  exportTablePng,
+} from '../exportTablePng';
 
 const VALID_PNG_DATA_URL = 'data:image/png;base64,iVBORw0KGgo=';
 
@@ -56,7 +61,7 @@ describe('exportTablePng', () => {
         capturedClone,
         expect.objectContaining({
           pixelRatio: EXPORT_PIXEL_RATIO,
-          backgroundColor: '#ffffff',
+          backgroundColor: DEFAULT_EXPORT_BACKGROUND_COLOR,
           width: 1800,
           height: 640,
           cacheBust: false,
@@ -123,5 +128,24 @@ describe('exportTablePng', () => {
 
     expect(triggerDownload).not.toHaveBeenCalled();
     expect(document.querySelector('[data-export-offscreen="true"]')).toBeNull();
+  });
+
+  it('uses the --color-surface CSS custom property on documentElement when defined', async () => {
+    const container = makeWideTableContainer(900, 300);
+    const renderToPng = vi.fn().mockResolvedValue(VALID_PNG_DATA_URL);
+    const triggerDownload = vi.fn();
+    document.documentElement.style.setProperty('--color-surface', '#f9c6dc');
+
+    try {
+      await exportTablePng(container, 'themed.png', { renderToPng, triggerDownload });
+      expect(renderToPng).toHaveBeenCalledWith(
+        expect.any(HTMLElement),
+        expect.objectContaining({
+          backgroundColor: '#f9c6dc',
+        }),
+      );
+    } finally {
+      document.documentElement.style.removeProperty('--color-surface');
+    }
   });
 });

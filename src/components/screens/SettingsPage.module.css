@@ -2,7 +2,7 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--color-surface);
+  background-color: var(--color-bg);
 }
 
 .main {
@@ -25,8 +25,8 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-4);
-  background-color: var(--color-surface-muted);
-  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-border-strong);
   border-radius: var(--radius-md);
 }
 
@@ -47,7 +47,7 @@
   border: 2px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   overflow: hidden;
-  background-color: var(--color-surface);
+  background-color: var(--color-surface-elevated);
 }
 
 .countInput {
@@ -87,8 +87,8 @@
 }
 
 .stepperButton:hover:not(:disabled) {
-  background-color: var(--color-accent-soft);
-  color: var(--color-accent-ink);
+  background-color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .stepperButton:disabled {
@@ -147,7 +147,7 @@
   font-family: inherit;
   font-size: var(--font-size-base);
   color: var(--color-text);
-  background-color: var(--color-surface);
+  background-color: var(--color-surface-elevated);
 }
 
 .nameInput[aria-invalid='true'] {
@@ -176,15 +176,15 @@
   padding: 0;
   border: 1.5px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
-  background-color: var(--color-surface-subtle);
+  background-color: var(--color-surface-elevated);
   color: var(--color-text);
   cursor: pointer;
 }
 
 .uploadButton:hover {
   border-color: var(--color-accent);
-  background-color: var(--color-accent-soft);
-  color: var(--color-accent-ink);
+  background-color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .removePhotoButton {
@@ -194,7 +194,7 @@
   width: 1.75rem;
   height: 1.75rem;
   padding: 0;
-  border: 1px solid var(--color-danger-border);
+  border: 1px solid var(--color-danger);
   border-radius: 9999px;
   background-color: var(--color-danger-bg);
   color: var(--color-danger);
@@ -203,7 +203,7 @@
 
 .removePhotoButton:hover {
   background-color: var(--color-danger);
-  color: var(--color-surface);
+  color: var(--color-accent-text);
 }
 
 .rowError {
@@ -258,7 +258,7 @@
 }
 
 .startButton:disabled {
-  background-color: var(--color-surface-subtle);
+  background-color: var(--color-surface-muted);
   border-color: var(--color-border);
   color: var(--color-text-muted);
   box-shadow: none;

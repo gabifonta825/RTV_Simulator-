@@ -377,4 +377,21 @@ describe('Top 4, Finale narrative & cell formatters', () => {
     expect(formatFinaleCellText('RUNNER UP', true, 24)).toBe('RUNNER UP (24)');
     expect(formatFinaleCellText('ELIM', true)).toBe('ELIM');
   });
+
+  it('hides numeric scores while preserving placement labels when showScores is false', () => {
+    expect(formatEpisodeCellText('WIN', { challengeScore: 36 }, false)).toBe('WIN');
+    expect(formatEpisodeCellText('HIGH', { challengeScore: 32 }, false)).toBe('HIGH');
+    expect(formatEpisodeCellText('SAFE', { challengeScore: 22 }, false)).toBe('SAFE');
+    expect(formatEpisodeCellText('LOW', { challengeScore: 14 }, false)).toBe('LOW');
+    expect(formatEpisodeCellText('BTM 2', { challengeScore: 12, lipSyncScore: 28 }, false)).toBe(
+      'BTM 2',
+    );
+    expect(formatEpisodeCellText('ELIM', { challengeScore: 10, lipSyncScore: 15 }, false)).toBe(
+      'ELIM',
+    );
+
+    expect(formatFinaleCellText('WINNER', true, 31, false)).toBe('WINNER');
+    expect(formatFinaleCellText('RUNNER UP', true, 24, false)).toBe('RUNNER UP');
+    expect(formatFinaleCellText('ELIM', true, undefined, false)).toBe('ELIM');
+  });
 });

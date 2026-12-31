@@ -1,10 +1,21 @@
-import { toPng, type Options } from 'html-to-image';
+import type { Options } from 'html-to-image';
 
 /** High-DPI export multiplier used for crisp full-table PNG captures (`SPEC.md` 7.4). */
 export const EXPORT_PIXEL_RATIO = 2;
 
 /** Fallback filename when the caller provides a blank export name. */
 export const DEFAULT_EXPORT_PNG_FILENAME = 'drag-race-simulator-final-results.png';
+
+/** Default background color matching `--color-surface` in `src/styles/tokens.css`. */
+export const DEFAULT_EXPORT_BACKGROUND_COLOR = '#fde4ee';
+
+function resolveExportBackgroundColor(): string {
+  const tokenValue = window
+    .getComputedStyle(document.documentElement)
+    .getPropertyValue('--color-surface')
+    .trim();
+  return tokenValue.length > 0 ? tokenValue : DEFAULT_EXPORT_BACKGROUND_COLOR;
+}
 
 /** Optional injectable dependencies for deterministic unit testing. */
 export interface ExportTablePngDeps {
@@ -68,9 +79,10 @@ export async function exportTablePng(
   filename: string,
   deps?: ExportTablePngDeps,
 ): Promise<void> {
-  const renderToPng = deps?.renderToPng ?? toPng;
+  const renderToPng = deps?.renderToPng ?? (await import('html-to-image')).toPng;
   const triggerDownload = deps?.triggerDownload ?? defaultTriggerDownload;
   const { width: fullWidth, height: fullHeight } = measureFullDimensions(element);
+  const backgroundColor = resolveExportBackgroundColor();
 
   const host = document.createElement('div');
   host.setAttribute('aria-hidden', 'true');
@@ -81,7 +93,7 @@ export async function exportTablePng(
   host.style.overflow = 'visible';
   host.style.pointerEvents = 'none';
   host.style.zIndex = '-1';
-  host.style.backgroundColor = '#ffffff';
+  host.style.backgroundColor = backgroundColor;
   if (fullWidth > 0) {
     host.style.width = `${fullWidth}px`;
   }
@@ -106,7 +118,7 @@ export async function exportTablePng(
   try {
     const options: Options = {
       pixelRatio: EXPORT_PIXEL_RATIO,
-      backgroundColor: '#ffffff',
+      backgroundColor,
       cacheBust: false,
       ...(fullWidth > 0 ? { width: fullWidth } : {}),
       ...(fullHeight > 0 ? { height: fullHeight } : {}),

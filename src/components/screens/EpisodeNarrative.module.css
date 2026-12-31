@@ -2,7 +2,7 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--color-surface);
+  background-color: var(--color-bg);
 }
 
 .main {
@@ -48,6 +48,7 @@
   font-size: var(--font-size-base);
   font-weight: 800;
   letter-spacing: 0.05em;
+  white-space: nowrap;
   cursor: pointer;
   box-shadow: var(--shadow-sm);
   transition:

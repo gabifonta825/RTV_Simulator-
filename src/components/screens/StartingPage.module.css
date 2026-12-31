@@ -2,7 +2,7 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--color-surface);
+  background-color: var(--color-bg);
 }
 
 .main {
@@ -54,7 +54,7 @@
 
 .card:hover:not(:disabled) {
   border-color: var(--color-accent);
-  background-color: var(--color-accent-soft);
+  background-color: var(--color-surface-elevated);
   box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
@@ -70,11 +70,17 @@
 
 .primaryCard {
   border-color: var(--color-accent);
-  background-color: var(--color-accent-soft);
+  background-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.primaryCard .cardIcon {
+  color: var(--color-accent-text);
 }
 
 .primaryCard:hover:not(:disabled) {
-  background-color: var(--color-accent);
+  border-color: var(--color-accent-hover);
+  background-color: var(--color-accent-hover);
   color: var(--color-accent-text);
 }
 

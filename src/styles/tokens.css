@@ -22,32 +22,43 @@
   --color-finale-elim-bg: #d6a36e;
   --color-finale-elim-text: #291505;
 
-  /* Brand accent tokens (WCAG AA >= 4.5:1 with #ffffff) */
-  --color-accent: #be185d;
-  --color-accent-hover: #9d174d;
-  --color-accent-active: #831843;
+  /* Brand magenta accent tokens (WCAG AA >= 4.5:1 with #ffffff) */
+  --color-accent: #c2185b;
+  --color-accent-hover: #880e4f;
+  --color-accent-active: #6a093c;
   --color-accent-text: #ffffff;
-  --color-accent-soft: #fdf2f8;
-  --color-accent-border: #f9a8d4;
-  --color-accent-ink: #9d174d;
+  --color-accent-soft: #fff2f7;
+  --color-accent-border: #d81b60;
+  --color-accent-ink: #880e4f;
 
-  /* Surfaces, text, borders, focus */
-  --color-surface: #ffffff;
-  --color-surface-muted: #f8fafc;
-  --color-surface-subtle: #f1f5f9;
-  --color-text: #0f172a;
-  --color-text-muted: #475569;
-  --color-border: #cbd5e1;
-  --color-border-strong: #64748b;
-  --color-focus-ring: #2563eb;
+  /* Drag Race pink backgrounds, surfaces, headers, text, borders, focus */
+  --color-bg: #f9c6dc;
+  --color-surface: #fde4ee;
+  --color-surface-elevated: #fff2f7;
+  --color-surface-muted: #f5b7d2;
+  --color-surface-subtle: #fbcfe2;
+  --color-header-bg: #c2185b;
+  --color-header-text: #ffffff;
+  --color-header-border: #880e4f;
+  --color-table-header-bg: #c2185b;
+  --color-table-header-hover: #880e4f;
+  --color-table-header-text: #ffffff;
+  --color-toggle-off-bg: #8a5670;
+  --color-toggle-thumb: #ffffff;
+  --color-text: #2d0b1e;
+  --color-text-muted: #5c2240;
+  --color-border: #d98cb3;
+  --color-border-strong: #9d3062;
+  --color-focus-ring: #4a044e;
+  --color-backdrop: rgba(45, 11, 30, 0.58);
   --color-danger: #991b1b;
-  --color-danger-bg: #fef2f2;
-  --color-danger-border: #fecaca;
+  --color-danger-bg: #fff5f5;
+  --color-danger-border: #f8a5b5;
 
   /* Elevation shadows */
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.12);
-  --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.16);
+  --shadow-sm: 0 1px 3px rgba(45, 11, 30, 0.1);
+  --shadow-md: 0 4px 12px rgba(45, 11, 30, 0.16);
+  --shadow-lg: 0 10px 25px rgba(45, 11, 30, 0.22);
 
   /* Typography */
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -89,7 +100,7 @@
 
 body {
   margin: 0;
-  background-color: var(--color-surface);
+  background-color: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-sans);
   line-height: 1.5;

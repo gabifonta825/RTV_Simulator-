@@ -70,6 +70,7 @@ export interface SimulatorState extends SeasonState {
   settings: SettingsDraftState;
   activeModal: ActiveModal;
   resultsSort: ResultsSortState;
+  showChallengeScores: boolean;
   loadError: PersistenceError | null;
   manualEditError: ManualEditErrorReason | null;
 }
@@ -96,6 +97,7 @@ export type SeasonAction =
   | { type: 'CANCEL_CASCADE_EDIT' }
   | { type: 'CLEAR_MANUAL_EDIT_ERROR' }
   | { type: 'TOGGLE_RESULTS_SORT'; column: ResultsSortColumn }
+  | { type: 'TOGGLE_SHOW_CHALLENGE_SCORES' }
   | { type: 'LOAD_SAVE_DATA'; data: unknown }
   | { type: 'LOAD_SAVE_ERROR'; error: PersistenceError }
   | { type: 'CLEAR_LOAD_ERROR' }
@@ -153,6 +155,7 @@ export function createInitialSimulatorState(): SimulatorState {
     settings: createInitialSettingsDraft(),
     activeModal: { kind: 'none' },
     resultsSort: getDefaultResultsSort(0, false),
+    showChallengeScores: true,
     loadError: null,
     manualEditError: null,
   };
@@ -774,6 +777,15 @@ export function seasonReducer(state: SimulatorState, action: SeasonAction): Simu
         resultsSort: toggleResultsSort(state.resultsSort, column),
       };
     }
+
+    case 'TOGGLE_SHOW_CHALLENGE_SCORES':
+      if (state.activeModal.kind !== 'none') {
+        return state;
+      }
+      return {
+        ...state,
+        showChallengeScores: !state.showChallengeScores,
+      };
 
     case 'LOAD_SAVE_DATA':
       return handleLoadSaveData(state, action.data);

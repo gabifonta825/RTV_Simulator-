@@ -332,11 +332,15 @@ export function buildFinaleNarrative(
 /**
  * Format a competitive episode Results table cell.
  * Shows `challenge / lipSync` only for `BTM 2`/`ELIM` cells with a recorded `lipSyncScore` (ADR-015).
+ * When `showScores` is `false`, returns only the placement label without hiding underlying data.
  */
 export function formatEpisodeCellText(
   placement: Placement,
   entry: ScoreBookEntry | undefined,
+  showScores = true,
 ): string {
+  if (!showScores) return placement;
+
   const challengeScore = entry?.challengeScore;
   if (challengeScore === undefined) return placement;
 
@@ -347,12 +351,18 @@ export function formatEpisodeCellText(
   return `${placement} (${challengeScore})`;
 }
 
-/** Format a Season Finale Results table cell. */
+/**
+ * Format a Season Finale Results table cell.
+ * When `showScores` is `false`, returns only the placement label without hiding underlying data.
+ */
 export function formatFinaleCellText(
   placement: FinalePlacement,
   hadFinalLipSync: boolean,
   finalLipSyncScore?: number,
+  showScores = true,
 ): string {
+  if (!showScores) return placement;
+
   if (hadFinalLipSync && placement !== 'ELIM' && finalLipSyncScore !== undefined) {
     return `${placement} (${finalLipSyncScore})`;
   }

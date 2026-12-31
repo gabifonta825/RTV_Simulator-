@@ -58,25 +58,26 @@
 }
 
 .secondaryOption {
-  border: 2px solid var(--color-accent-border);
-  background-color: var(--color-accent-soft);
+  border: 2px solid var(--color-accent);
+  background-color: var(--color-surface-elevated);
   color: var(--color-accent-ink);
 }
 
 .secondaryOption:hover {
-  border-color: var(--color-accent);
-  background-color: var(--color-surface);
+  border-color: var(--color-accent-hover);
+  background-color: var(--color-surface-subtle);
 }
 
 .cancelButton {
   margin-top: var(--space-1);
   border: 2px solid var(--color-border-strong);
-  background-color: var(--color-surface);
+  background-color: var(--color-surface-elevated);
   color: var(--color-text);
   font-size: var(--font-size-sm);
 }
 
 .cancelButton:hover {
   background-color: var(--color-surface-subtle);
-  border-color: var(--color-text);
+  border-color: var(--color-accent-hover);
+  color: var(--color-accent-ink);
 }

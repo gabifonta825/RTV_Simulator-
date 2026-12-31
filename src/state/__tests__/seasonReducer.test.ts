@@ -935,6 +935,75 @@ describe('Results sorting state', () => {
       modalOpen,
     );
   });
+
+  it('defaults showChallengeScores ON, toggles cleanly, ignores toggles while modal is open, and preserves state across episodes, edits, sorting, and Finale without changing SaveFileV1', () => {
+    const initial = createInitialSimulatorState();
+    expect(initial.showChallengeScores).toBe(true);
+
+    let state = advanceToResults(startEpisode1({ names: makeNames(8) }));
+    const originalScores = state.scoreBook;
+    state = seasonReducer(state, { type: 'TOGGLE_SHOW_CHALLENGE_SCORES' });
+    expect(state.showChallengeScores).toBe(false);
+
+    // Preserved across column sorting
+    state = seasonReducer(state, { type: 'TOGGLE_RESULTS_SORT', column: { kind: 'ppe' } });
+    expect(state.showChallengeScores).toBe(false);
+
+    // Preserved across non-cascading manual edit
+    const winId = Object.entries(state.episodes[0]!.placements).find(([, p]) => p === 'WIN')![0];
+    state = seasonReducer(state, {
+      type: 'REQUEST_MANUAL_EDIT',
+      episodeNumber: 1,
+      contestantId: winId,
+      newPlacement: 'HIGH',
+    });
+    expect(state.showChallengeScores).toBe(false);
+    expect(state.scoreBook).toEqual(originalScores);
+
+    // Preserved across advancing to next episode and narrative screens
+    state = seasonReducer(state, { type: 'NEXT_EPISODE', rng: createSeededRng(12) });
+    expect(state.showChallengeScores).toBe(false);
+    state = advanceToResults(state);
+    expect(state.showChallengeScores).toBe(false);
+
+    // Preserved across cascading edit confirmation; toggle ignored while modal is open
+    const elimId = state.episodes[0]!.eliminatedIds[0]!;
+    state = seasonReducer(state, {
+      type: 'REQUEST_MANUAL_EDIT',
+      episodeNumber: 1,
+      contestantId: elimId,
+      newPlacement: 'SAFE',
+    });
+    expect(state.activeModal.kind).toBe('cascade_confirm');
+    expect(seasonReducer(state, { type: 'TOGGLE_SHOW_CHALLENGE_SCORES' })).toBe(state);
+    state = seasonReducer(state, { type: 'CONFIRM_CASCADE_EDIT', rng: createSeededRng(19) });
+    expect(state.showChallengeScores).toBe(false);
+
+    // Preserved through Finale
+    let finaleState = buildStateWithFourSurvivors({ top4Decision: null });
+    finaleState = seasonReducer(finaleState, { type: 'TOGGLE_SHOW_CHALLENGE_SCORES' });
+    expect(finaleState.showChallengeScores).toBe(false);
+    finaleState = seasonReducer(finaleState, { type: 'NEXT_EPISODE', rng: createThrowingRng() });
+    finaleState = seasonReducer(finaleState, {
+      type: 'CHOOSE_TOP4_DECISION',
+      decision: 'top4',
+      rng: createThrowingRng(),
+    });
+    finaleState = advanceToResults(finaleState);
+    expect(finaleState.screen).toBe('finale_results');
+    expect(finaleState.showChallengeScores).toBe(false);
+
+    // Save snapshot strictly omits showChallengeScores
+    const snapshot = extractSeasonStateFromSimulator(finaleState);
+    expect('showChallengeScores' in snapshot).toBe(false);
+    const save = createSaveFile(snapshot, VALID_SAVED_AT);
+    expect('showChallengeScores' in save).toBe(false);
+
+    // Toggling back ON restores visibility flag with scoreBook intact
+    const toggledBack = seasonReducer(finaleState, { type: 'TOGGLE_SHOW_CHALLENGE_SCORES' });
+    expect(toggledBack.showChallengeScores).toBe(true);
+    expect(toggledBack.scoreBook).toEqual(finaleState.scoreBook);
+  });
 });
 
 describe('pure reducer invariants', () => {

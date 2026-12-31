@@ -9,7 +9,7 @@
   justify-content: center;
   padding: var(--avatar-pad);
   background-color: var(--color-surface);
-  border: 2px solid var(--color-border-strong);
+  border: 2px solid var(--color-accent);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-sm);
 }
@@ -48,7 +48,7 @@
   justify-content: center;
   overflow: hidden;
   border: 1px solid var(--color-border);
-  background-color: var(--color-surface-subtle);
+  background-color: var(--color-surface-elevated);
 }
 
 .photo {

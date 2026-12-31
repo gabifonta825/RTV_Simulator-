@@ -29,6 +29,7 @@ export interface ResultsScreenProps {
   finale: FinaleResult | null;
   isFinaleResults: boolean;
   sort: ResultsSortState;
+  showChallengeScores: boolean;
   isModalOpen: boolean;
   isExportingPng: boolean;
   manualEditError: ManualEditErrorReason | null;
@@ -36,6 +37,7 @@ export interface ResultsScreenProps {
   exportError: string | null;
   onHome: () => void;
   onToggleSort: (column: ResultsSortColumn) => void;
+  onToggleShowChallengeScores: () => void;
   onRequestManualEdit: (
     episodeNumber: number,
     contestantId: string,
@@ -99,6 +101,7 @@ export function ResultsScreen({
   finale,
   isFinaleResults,
   sort,
+  showChallengeScores,
   isModalOpen,
   isExportingPng,
   manualEditError,
@@ -106,6 +109,7 @@ export function ResultsScreen({
   exportError,
   onHome,
   onToggleSort,
+  onToggleShowChallengeScores,
   onRequestManualEdit,
   onClearManualEditError,
   onSave,
@@ -156,10 +160,31 @@ export function ResultsScreen({
     <div className={styles.page}>
       <AppHeader variant="inner" title={headerTitle} onHome={onHome} />
       <main className={styles.main}>
-        <p className={styles.legend}>
-          Lip sync cells show <strong>Challenge / Lip Sync</strong> scores. Click any competitive
-          episode cell to edit its placement.
-        </p>
+        <div className={styles.tableToolbar}>
+          <p className={styles.legend}>
+            {showChallengeScores ? (
+              <>
+                Lip sync cells show <strong>Challenge / Lip Sync</strong> scores. Click any
+                competitive episode cell to edit its placement.
+              </>
+            ) : (
+              'Click any competitive episode cell to edit its placement.'
+            )}
+          </p>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={showChallengeScores}
+            className={styles.scoreToggle}
+            onClick={onToggleShowChallengeScores}
+          >
+            <span className={styles.toggleLabel}>Show challenge scores</span>
+            <span className={styles.toggleTrack} aria-hidden="true">
+              <span className={styles.toggleThumb} />
+            </span>
+          </button>
+        </div>
 
         <div className={styles.scrollContainer}>
           <div ref={exportContainerRef} className={styles.exportContainer}>
@@ -259,7 +284,11 @@ export function ResultsScreen({
 
                       const scoreEntry =
                         scoreBook[makeScoreBookKey(contestant.id, episode.episodeNumber)];
-                      const cellText = formatEpisodeCellText(placement, scoreEntry);
+                      const cellText = formatEpisodeCellText(
+                        placement,
+                        scoreEntry,
+                        showChallengeScores,
+                      );
 
                       return (
                         <td
@@ -296,6 +325,7 @@ export function ResultsScreen({
                             finalePlacement,
                             finale.hadFinalLipSync,
                             finale.finalLipSyncScores[contestant.id],
+                            showChallengeScores,
                           );
                           return (
                             <td className={styles.finaleCell} data-finale={finalePlacement}>
@@ -365,14 +395,23 @@ export function ResultsScreen({
               disabled={isExportingPng}
               onClick={() => void onExportPng(exportContainerRef.current)}
             >
-              <ImageDown size={18} strokeWidth={2.2} aria-hidden="true" />
+              <ImageDown
+                size={18}
+                strokeWidth={2.2}
+                className={styles.buttonIcon}
+                aria-hidden="true"
+              />
               <span>{isExportingPng ? 'EXPORTING...' : 'EXPORT AS PNG'}</span>
             </button>
           ) : (
             <button type="button" className={styles.primaryButton} onClick={onNextEpisode}>
-              <span>NEXT</span>
-              <ChevronRight size={18} strokeWidth={2.5} aria-hidden="true" />
-              <span>EPISODE</span>
+              <span>NEXT EPISODE</span>
+              <ChevronRight
+                size={18}
+                strokeWidth={2.5}
+                className={styles.buttonIcon}
+                aria-hidden="true"
+              />
             </button>
           )}
         </footer>
